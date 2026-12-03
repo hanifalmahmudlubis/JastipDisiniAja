@@ -1,0 +1,315 @@
+# DESIGN.md — Design System & UI Spec Marketplace Jastip
+
+> Pendamping `PRD-Marketplace-Jastip.md`. Stack UI: **Blade + Livewire + Alpine.js + Tailwind CSS**.
+> Semua aset gratis: font Google Fonts, ikon Heroicons/Lucide (MIT), tanpa layanan berbayar.
+
+---
+
+## 1. Prinsip desain
+
+1. **Mobile-first.** Mayoritas pembeli jastip membuka dari HP. Desain mulai dari lebar 360px, lalu melebar.
+2. **Kepercayaan di depan.** Rating bintang, badge terverifikasi, jumlah trip selesai selalu terlihat di dekat tombol order/bayar.
+3. **Waktu itu penting.** Trip punya batas tutup — countdown dan tanggal harus menonjol.
+4. **Status selalu jelas.** Setiap order menampilkan status saat ini, langkah berikutnya, dan siapa yang harus bertindak.
+5. **Identitas sendiri.** Terinspirasi pola marketplace umum, tapi **tidak meniru** warna/logo/tata letak Shopee.
+
+---
+
+## 2. Design tokens
+
+### 2.1 Warna
+Pakai palet bawaan Tailwind supaya tidak perlu konfigurasi warna kustom.
+
+| Token | Tailwind | Hex | Dipakai untuk |
+|---|---|---|---|
+| `primary` | `teal-700` | `#0F766E` | Tombol utama, link, header aktif (kontras dengan putih ≈ 5.5:1, lolos AA) |
+| `primary-hover` | `teal-800` | `#115E59` | Hover/pressed tombol utama |
+| `primary-soft` | `teal-50` | `#F0FDFA` | Latar badge/kartu terpilih |
+| `accent` | `amber-500` | `#F59E0B` | Countdown, bintang rating, highlight promo — **teks di atasnya gelap**, bukan putih |
+| `text` | `stone-900` | `#1C1917` | Teks utama |
+| `text-muted` | `stone-600` | `#57534E` | Teks sekunder, meta |
+| `border` | `stone-200` | `#E7E5E4` | Garis kartu & input |
+| `surface` | `white` | `#FFFFFF` | Kartu |
+| `background` | `stone-50` | `#FAFAF9` | Latar halaman |
+| `success` | `green-700` | `#15803D` | Lunas, selesai |
+| `warning` | `amber-700` | `#B45309` | Menunggu, perlu tindakan |
+| `danger` | `red-700` | `#B91C1C` | Batal, ditolak, dispute, hapus |
+| `info` | `sky-700` | `#0369A1` | Dikirim, informasi |
+
+Aturan: warna **tidak boleh** menjadi satu-satunya penanda (badge status selalu berisi teks).
+
+### 2.2 Tipografi
+- Font: **Plus Jakarta Sans** (Google Fonts, gratis) — fallback `ui-sans-serif, system-ui`.
+- Angka harga memakai `tabular-nums` agar sejajar.
+
+| Peran | Kelas Tailwind | Ukuran |
+|---|---|---|
+| Display (hero beranda) | `text-2xl md:text-4xl font-bold` | 24 / 36px |
+| H1 halaman | `text-xl md:text-2xl font-bold` | 20 / 24px |
+| H2 seksi | `text-lg font-semibold` | 18px |
+| Body | `text-sm md:text-base` | 14 / 16px |
+| Caption/meta | `text-xs text-stone-600` | 12px |
+| Harga | `text-base md:text-lg font-bold tabular-nums` | 16 / 18px |
+
+### 2.3 Spasi, radius, bayangan
+| Token | Nilai |
+|---|---|
+| Gutter halaman | `px-4` (16px) mobile, `px-6` tablet, kontainer `max-w-6xl` desktop |
+| Jarak antar seksi | `space-y-6` / `space-y-8` |
+| Padding kartu | `p-4` |
+| Radius | kartu `rounded-xl`, tombol & input `rounded-lg`, badge `rounded-full` |
+| Bayangan | kartu `shadow-sm`, modal `shadow-xl` |
+| Target sentuh minimal | 44×44px (`h-11` untuk tombol) |
+
+### 2.4 Breakpoint
+`sm 640` · `md 768` · `lg 1024` · `xl 1280` (default Tailwind).
+
+### 2.5 Ikon
+Heroicons (outline 24px untuk navigasi, solid 20px untuk dalam tombol). Ikon tanpa teks wajib `aria-label`.
+
+---
+
+## 3. Komponen
+
+Setiap komponen dibuat sebagai **Blade component** di `resources/views/components/` agar konsisten.
+
+| Komponen | File | Varian / props | Catatan |
+|---|---|---|---|
+| Button | `button.blade.php` | `primary`, `secondary` (outline), `danger`, `ghost`; `size` sm/md; `loading` | Saat loading: disabled + spinner, cegah submit ganda |
+| Input / Select / Textarea | `input.blade.php` … | `label`, `error`, `hint` | Label selalu terlihat (bukan hanya placeholder); error di bawah field, merah + ikon |
+| Price | `price.blade.php` | `amount` (int rupiah) | Format `Rp10.000`, `tabular-nums` |
+| Rating stars | `rating-stars.blade.php` | `value`, `count`, `size`; mode `input` | Tampil: ★ 4.8 (126). Input: 5 tombol radio bergaya bintang, bisa keyboard (← →) |
+| Status badge | `status-badge.blade.php` | `status` | Peta warna di §4 |
+| Trip card | `trip-card.blade.php` | `trip` | Lihat wireframe §5.1 |
+| Product card | `product-card.blade.php` | `product` | Foto 1:1, nama 2 baris, harga estimasi + fee, sisa kuota |
+| Seller badge | `seller-badge.blade.php` | `seller` | Avatar, nama toko, ✓ terverifikasi, ★ rata-rata |
+| Countdown | `countdown.blade.php` | `until` | Alpine.js; < 24 jam → warna `accent`; lewat → "Ditutup" |
+| Order stepper | `order-stepper.blade.php` | `order` | Langkah horizontal (desktop) / vertikal (mobile) |
+| Fulfillment picker | `fulfillment-picker.blade.php` | `trip` | Dua kartu radio: "Ambil di tempat" / "Dikirim" |
+| Pickup code | `pickup-code.blade.php` | `code` | Angka besar `text-3xl tracking-widest`, tombol salin |
+| Empty state | `empty-state.blade.php` | `icon`, `title`, `action` | Ada ajakan bertindak, mis. "Cari trip" |
+| Modal konfirmasi | `confirm-modal.blade.php` | `title`, `danger` | Untuk aksi tidak bisa dibatalkan (batal order, ban user) |
+| Toast | `toast.blade.php` | success/error/info | `aria-live="polite"`, hilang 4 detik |
+| Upload | `file-upload.blade.php` | `accept`, `max` | Preview gambar, info ukuran maks |
+| Chat bubble | `chat-bubble.blade.php` | `mine`, `message` | Kanan (saya, `teal-700` teks putih) / kiri (lawan, `stone-100`) |
+| Integration notice | `integration-notice.blade.php` | `driver` | Muncul di admin & checkout jika driver API dipilih tapi key kosong |
+
+---
+
+## 4. Peta warna status
+
+### Order
+| Status | Label UI | Warna | Siapa bertindak berikutnya |
+|---|---|---|---|
+| `pending_payment` | Menunggu Pembayaran | warning | Pembeli |
+| `waiting_verification` | Menunggu Verifikasi | warning | Penjual |
+| `paid` | Dibayar | success | Penjual |
+| `purchased` | Barang Dibeli | info | Penjual |
+| `price_adjustment` | Penyesuaian Harga | warning | Pembeli |
+| `ready_for_pickup` | Siap Diambil | info | Pembeli |
+| `shipped` | Dikirim | info | Kurir / Pembeli |
+| `delivered` | Diterima | success | Pembeli (review) |
+| `completed` | Selesai | success | — |
+| `disputed` | Dalam Sengketa | danger | Admin |
+| `refund_requested` | Proses Refund | warning | Penjual |
+| `refunded` | Dikembalikan | stone (netral) | — |
+| `cancelled` | Dibatalkan | stone (netral) | — |
+
+### Trip
+`draft` netral · `open` success "Buka" · `closed` stone "Ditutup" · `shopping` info "Sedang Belanja" · `delivering` info · `finished` success · `cancelled` danger · `hidden` danger (hanya admin & pemilik).
+
+---
+
+## 5. Wireframe halaman utama (mobile)
+
+### 5.1 Beranda `/`
+```text
+┌─────────────────────────────┐
+│ ☰  JastipKu        🔔3  💬1 │  ← header sticky
+│ [🔍 Cari kota tujuan...   ] │
+├─────────────────────────────┤
+│ Kota populer:               │
+│ (Bandung)(Jogja)(Bali)(Jkt) │  ← chip, scroll horizontal
+├─────────────────────────────┤
+│ Segera tutup                │
+│ ┌─────────────────────────┐ │
+│ │ [cover 16:9]            │ │
+│ │ Medan → Bandung         │ │
+│ │ 10–14 Jan · ⏱ 05:12:30  │ │  ← countdown amber
+│ │ (●) Toko Rina ✓ ★4.8    │ │
+│ │ 12 produk · sisa 8 slot │ │
+│ └─────────────────────────┘ │
+│ Trip terbaru  [Filter ⚙]    │
+│ ...kartu trip...            │
+├─────────────────────────────┤
+│ 🏠 Beranda 🔍 Cari 🧾 Order 👤 Akun │ ← bottom nav (mobile)
+└─────────────────────────────┘
+```
+Desktop: grid kartu 3 kolom, filter di sidebar kiri, bottom nav diganti menu header.
+
+### 5.2 Detail trip `/trips/{trip}`
+```text
+┌─────────────────────────────┐
+│ ← Detail Trip           ↗ ♡ │
+│ [cover]                     │
+│ Jastip Bandung — FO & Oleh2 │
+│ 📍 Medan → Bandung          │
+│ 🗓 10–14 Jan · Tiba ±17 Jan │
+│ ⏱ Tutup dalam 05:12:30      │
+│ 🚚 Dikirim  🏪 Ambil di tempat│
+├─────────────────────────────┤
+│ (●) Toko Rina ✓  ★4.8 (126) │
+│ 32 trip selesai · balas ±5m │
+│ [Follow] [💬 Chat]          │
+├─────────────────────────────┤
+│ Kebijakan fee & aturan ▾    │
+├─────────────────────────────┤
+│ Produk (12)                 │
+│ ┌──────┐ ┌──────┐           │
+│ │[img] │ │[img] │           │
+│ │Kaos..│ │Brown.│           │
+│ │Rp85rb│ │Rp45rb│           │
+│ │+fee  │ │+fee  │           │
+│ │[+ ]  │ │[+ ]  │           │
+│ └──────┘ └──────┘           │
+├─────────────────────────────┤
+│ Ulasan ★4.8  [Lihat semua]  │
+├─────────────────────────────┤
+│ 🛒 3 item · Rp245.000 [Checkout]│ ← bar sticky bawah
+└─────────────────────────────┘
+```
+
+### 5.3 Checkout `/checkout/{trip}`
+```text
+1. Cara menerima barang
+   ┌──────────────┐ ┌──────────────┐
+   │ (•) 🏪 Ambil │ │ ( ) 🚚 Kirim │
+   │ di tempat    │ │ ke alamat    │
+   │ Gratis       │ │ Ongkir nanti*│
+   └──────────────┘ └──────────────┘
+   → Ambil: pilih titik ambil (nama, alamat, jam buka)
+   → Kirim: pilih alamat [Ubah] + kurir
+   * mode manual: "Ongkir diinfokan penjual setelah barang ditimbang"
+     mode API: daftar tarif kurir muncul di sini
+2. Ringkasan item (qty bisa diubah)
+3. Catatan untuk penjual
+4. Rincian biaya
+   Estimasi barang   Rp200.000
+   Fee jastip         Rp30.000
+   Ongkir                    -
+   Total estimasi    Rp230.000
+   ⓘ Harga final bisa menyesuaikan struk toko
+[Buat Pesanan]
+```
+
+### 5.4 Detail order pembeli `/orders/{order}`
+```text
+JT-20261203-0001        [Menunggu Pembayaran]
+Stepper: Bayar ● ─ Verifikasi ○ ─ Dibeli ○ ─ Dikirim/Siap ○ ─ Selesai ○
+┌ Langkah berikutnya ───────────────┐
+│ Transfer Rp230.000 ke             │
+│ BCA 1234567890 a.n. Rina          │  [Salin]
+│ Batas: 4 Des 14:00 (⏱ 23:10:05)   │
+│ [Upload bukti transfer]           │
+└───────────────────────────────────┘
+Item · Pengiriman/Titik ambil · Riwayat status · [💬 Chat penjual] [Laporkan]
+```
+Varian kotak "Langkah berikutnya" per status:
+- `price_adjustment`: tabel estimasi vs aktual per item + [Setujui & bayar selisih] [Tolak item].
+- `ready_for_pickup`: **kode ambil besar** + alamat titik ambil + jam buka.
+- `shipped`: kurir + resi [Salin] + tombol "Lacak" (manual: link situs kurir; API: timeline tracking) + [Pesanan diterima].
+- `delivered`: form review bintang.
+
+### 5.5 Form review bintang
+```text
+Bagaimana pesananmu?
+   ☆ ☆ ☆ ☆ ☆          ← tap/klik, label "Sangat buruk … Sangat baik"
+Detail (opsional)
+   Kesesuaian barang   ☆☆☆☆☆
+   Komunikasi          ☆☆☆☆☆
+   Ketepatan waktu     ☆☆☆☆☆
+   Pengemasan          ☆☆☆☆☆   (hanya jika dikirim)
+Tag: (Barang original)(Fast response)(Packing rapi)(Sesuai estimasi)
+[Tulis ulasan...]  ← wajib jika ≤ 2 bintang
+[📷 Tambah foto (maks 3)]
+[ ] Sembunyikan nama saya
+[Kirim Ulasan]
+```
+Daftar ulasan di profil penjual: ringkasan (angka besar ★4.8 + bar distribusi 5→1), rata-rata per aspek, chip filter (Semua, 5★…1★, Dengan foto), kartu ulasan + balasan penjual (indent, latar `stone-50`).
+
+### 5.6 Chat `/chat`
+- Mobile: daftar percakapan → tap → layar percakapan penuh.
+- Desktop (`lg`): 2 kolom — daftar (w-80) | percakapan.
+```text
+┌ Toko Rina ✓  · online        ⋮ ┐   ⋮ = Blokir, Laporkan
+│ [Kartu order JT-...0001 · Dibayar] │
+│        Kak, ukuran L ada? ▸ │
+│ ◂ Ada kak, aku cek besok    │
+│                     ✓✓ 10:21│
+├─────────────────────────────┤
+│ [📎] [Tulis pesan...   ] [➤]│
+└─────────────────────────────┘
+```
+Label tipe percakapan: "Penjual", "Admin (Bantuan)", "Sengketa" (badge danger). Indikator "Mode tidak realtime" kecil bila fallback polling aktif.
+
+### 5.7 Dashboard penjual `/seller`
+- Kartu ringkasan: Perlu verifikasi bayar (n), Perlu dibeli (n), Siap diambil (n), Perlu dikirim (n), Rating ★.
+- Tab order per status + pencarian kode order.
+- Trip aktif dengan progres kuota (progress bar).
+- Tombol utama: [+ Buat Trip].
+
+### 5.8 Admin `/admin`
+- Layout sidebar kiri (desktop) / drawer (mobile).
+- Menu: Dashboard, Users, Verifikasi Penjual, Moderasi, Laporan, Dispute, Bantuan, Master Data, Integrasi, Pengaturan, Audit Log.
+- Dashboard: kartu angka (user, penjual aktif, trip buka, laporan terbuka, dispute terbuka) + grafik order mingguan (Chart.js, gratis).
+- Tabel: pencarian, filter status, pagination, aksi di kolom kanan; aksi destruktif lewat modal konfirmasi berisi alasan wajib.
+- Halaman **Integrasi**: dua kartu (Pembayaran, Pengiriman) → driver aktif, status "Key terisi ✓ / Belum dikonfigurasi", tabel 50 log webhook terakhir.
+
+---
+
+## 6. Pola interaksi & state
+
+| Situasi | Perilaku |
+|---|---|
+| Loading daftar | Skeleton kartu (abu-abu berdenyut), bukan spinner penuh layar |
+| Kosong | Empty state + aksi (mis. "Belum ada order — Cari trip") |
+| Error server | Toast merah + pesan manusiawi; form tidak dikosongkan |
+| Validasi form | Pesan per field dalam Bahasa Indonesia, fokus ke field error pertama |
+| Aksi berhasil | Toast hijau; redirect ke halaman yang relevan |
+| Notifikasi realtime | Badge lonceng bertambah + toast kecil; tidak memotong pekerjaan user |
+| Trip lewat batas saat di keranjang | Banner merah "Trip sudah ditutup", tombol checkout nonaktif |
+| Kuota habis | Tombol produk berubah "Kuota habis" (disabled) |
+
+---
+
+## 7. Aksesibilitas (WCAG 2.2 AA)
+- Kontras teks ≥ 4.5:1 (token di §2.1 sudah memperhitungkan ini; jangan memakai teks putih di atas `amber-500`).
+- Semua input punya `<label>`; error dihubungkan dengan `aria-describedby`.
+- Fokus terlihat: `focus-visible:ring-2 ring-teal-700 ring-offset-2`.
+- Rating bintang input = grup radio dengan label teks ("4 dari 5 bintang").
+- Chat: daftar pesan `role="log"` + `aria-live="polite"`.
+- Gambar produk punya `alt` (nama produk).
+- Navigasi penuh dengan keyboard, modal menjebak fokus dan tertutup dengan Esc.
+- Hormati `prefers-reduced-motion` (matikan animasi skeleton/countdown berkedip).
+
+---
+
+## 8. Konten & bahasa
+- Bahasa Indonesia santai-sopan, sapaan "kamu".
+- Rupiah: `Rp10.000` (tanpa spasi, titik ribuan). Tanggal: `10 Jan 2027`, waktu `14:00 WIB`.
+- Tombol memakai kata kerja: "Buat Pesanan", "Upload Bukti", "Konfirmasi Diterima".
+- Pesan error menjelaskan solusi: "Ukuran file maks 2 MB. Coba kompres fotonya." bukan "Upload gagal".
+
+---
+
+## 9. Struktur file view
+```text
+resources/views/
+  components/          # komponen §3
+  layouts/
+    app.blade.php      # pembeli/publik (header + bottom nav)
+    seller.blade.php   # dashboard penjual
+    admin.blade.php    # sidebar admin
+  pages/ atau livewire/
+    home, trips/, orders/, checkout/, chat/, seller/, admin/
+```

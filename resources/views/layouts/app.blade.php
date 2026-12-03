@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    @include('partials.head', ['title' => $title ?? null])
+</head>
+<body class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Langsung ke konten</a>
+
+    {{-- Header sticky (DESIGN.md §5.1) --}}
+    <header class="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+        <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:px-6">
+            <a href="{{ url('/') }}" class="shrink-0"><x-logo /></a>
+
+            <nav class="ml-6 hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Menu utama">
+                <a href="{{ url('/') }}" class="rounded-lg px-3 py-2 hover:bg-stone-100 {{ request()->is('/') ? 'text-teal-700' : 'text-stone-700' }}">Beranda</a>
+                @auth
+                    <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">Pesanan</a>
+                    @if (auth()->user()->isSeller())
+                        <a href="{{ route('seller.dashboard') }}" class="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">Toko saya</a>
+                    @endif
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">Admin</a>
+                    @endif
+                @endauth
+            </nav>
+
+            <div class="ml-auto flex items-center gap-1">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="grid size-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100">
+                        <x-icon name="bell" label="Notifikasi" />
+                    </a>
+                    <a href="{{ route('dashboard') }}" class="grid size-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100">
+                        <x-icon name="chat" label="Chat" />
+                    </a>
+                    <div x-data="{ open: false }" class="relative hidden md:block">
+                        <button type="button" x-on:click="open = !open" x-on:click.outside="open = false"
+                            class="flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                            :aria-expanded="open" aria-haspopup="menu">
+                            <span class="grid size-8 place-items-center rounded-full bg-teal-50 font-semibold text-teal-700">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                            <x-icon name="chevron-down" class="size-4" />
+                        </button>
+                        <div x-show="open" x-cloak x-transition.origin.top.right role="menu"
+                            class="absolute right-0 mt-2 w-52 rounded-xl bg-white p-1 text-sm shadow-xl ring-1 ring-stone-200">
+                            <p class="truncate px-3 py-2 text-xs text-stone-600">{{ auth()->user()->email }}</p>
+                            <a href="{{ route('profile.edit') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Profil & keamanan</a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button class="block w-full rounded-lg px-3 py-2 text-left text-red-700 hover:bg-red-50" role="menuitem">Keluar</button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <x-button :href="route('login')" variant="ghost" size="sm">Masuk</x-button>
+                    <x-button :href="route('register')" size="sm">Daftar</x-button>
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    @isset($header)
+        <div class="border-b border-stone-200 bg-white">
+            <div class="mx-auto max-w-6xl px-4 py-4 md:px-6">{{ $header }}</div>
+        </div>
+    @endisset
+
+    <main id="konten" class="mx-auto max-w-6xl px-4 pb-24 pt-4 md:px-6 md:pb-10 md:pt-6">
+        {{ $slot }}
+    </main>
+
+    {{-- Bottom nav mobile (DESIGN.md §5.1) --}}
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white md:hidden" aria-label="Navigasi bawah">
+        <div class="grid grid-cols-4">
+            @php
+                $tabs = [
+                    ['label' => 'Beranda', 'icon' => 'home', 'href' => url('/'), 'active' => request()->is('/')],
+                    ['label' => 'Cari', 'icon' => 'magnifying-glass', 'href' => url('/'), 'active' => request()->is('trips*')],
+                    ['label' => 'Pesanan', 'icon' => 'receipt', 'href' => auth()->check() ? route('dashboard') : route('login'), 'active' => request()->is('orders*', 'dashboard')],
+                    ['label' => 'Akun', 'icon' => 'user', 'href' => auth()->check() ? route('profile.edit') : route('login'), 'active' => request()->is('profile*')],
+                ];
+            @endphp
+            @foreach ($tabs as $tab)
+                <a href="{{ $tab['href'] }}" @if ($tab['active']) aria-current="page" @endif
+                    class="flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium {{ $tab['active'] ? 'text-teal-700' : 'text-stone-600' }}">
+                    <x-icon :name="$tab['icon']" class="size-6" />
+                    {{ $tab['label'] }}
+                </a>
+            @endforeach
+        </div>
+    </nav>
+
+    <x-toast />
+    @livewireScripts
+    @stack('scripts')
+</body>
+</html>
