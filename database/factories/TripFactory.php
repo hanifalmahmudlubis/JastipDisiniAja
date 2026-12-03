@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\ShippingMethod;
 use App\Enums\TripStatus;
 use App\Models\City;
+use App\Models\PickupPoint;
 use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -29,7 +30,8 @@ class TripFactory extends Factory
             'estimated_arrival_date' => $depart->copy()->addDays(7),
             'quota_orders' => null,
             'quota_weight_gram' => null,
-            'shipping_methods' => [ShippingMethod::Courier->value, ShippingMethod::Pickup->value],
+            // Default hanya kurir: metode pickup wajib punya titik ambil (pakai state withPickup()).
+            'shipping_methods' => [ShippingMethod::Courier->value],
             'fee_policy' => 'Fee 10% dari harga barang, minimal Rp10.000/item.',
             'description' => fake()->paragraph(),
             'status' => TripStatus::Draft,
@@ -39,6 +41,18 @@ class TripFactory extends Factory
     public function open(): static
     {
         return $this->state(fn () => ['status' => TripStatus::Open, 'published_at' => now()]);
+    }
+
+    /** Trip dengan metode kurir + ambil di tempat, lengkap dengan satu titik ambil milik penjual. */
+    public function withPickup(): static
+    {
+        return $this->state(fn () => [
+            'shipping_methods' => [ShippingMethod::Courier->value, ShippingMethod::Pickup->value],
+        ])->afterCreating(function (Trip $trip) {
+            $trip->pickupPoints()->attach(
+                PickupPoint::factory()->create(['seller_id' => $trip->seller_id, 'city_id' => $trip->destination_city_id])
+            );
+        });
     }
 
     public function status(TripStatus $status): static

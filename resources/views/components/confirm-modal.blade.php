@@ -10,9 +10,14 @@
     x-show="open" x-cloak
     class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
     role="dialog" aria-modal="true" aria-labelledby="{{ $name }}-title">
-    <div class="fixed inset-0 bg-stone-900/50" x-on:click="open = false"></div>
+    <div class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm" x-on:click="open = false"
+        x-show="open" x-transition.opacity.duration.200ms></div>
     <div x-ref="panel" x-trap.noscroll="open"
-        class="relative w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+        x-show="open"
+        x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95"
+        x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+        x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 sm:scale-95"
+        class="relative w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
         <h2 id="{{ $name }}-title" class="text-lg font-semibold text-stone-900">{{ $title }}</h2>
         <div class="mt-2 text-sm text-stone-600">{{ $slot }}</div>
 

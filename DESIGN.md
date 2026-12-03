@@ -5,6 +5,8 @@
 
 ---
 
+> **Revisi 3 Des 2026 (arahan pemilik produk):** tampilan harus **modern, berwarna, dan penuh animasi** (geser/slide, muncul bertahap, melayang). Revisi ini **menggantikan** batasan "palet tenang" di §2.1 dan menambah §2.6 *Gerak & animasi*. Yang tetap: kontras teks ≥ 4.5:1 (WCAG AA), status tidak hanya ditandai warna, dan semua animasi dimatikan saat `prefers-reduced-motion: reduce`.
+
 ## 1. Prinsip desain
 
 1. **Mobile-first.** Mayoritas pembeli jastip membuka dari HP. Desain mulai dari lebar 360px, lalu melebar.
@@ -38,6 +40,20 @@ Pakai palet bawaan Tailwind supaya tidak perlu konfigurasi warna kustom.
 
 Aturan: warna **tidak boleh** menjadi satu-satunya penanda (badge status selalu berisi teks).
 
+**Tambahan revisi — palet berwarna (semua dari palet bawaan Tailwind):**
+
+| Token | Tailwind | Dipakai untuk |
+|---|---|---|
+| `gradient-primary` | `from-teal-700 to-cyan-700` | Tombol utama, header aktif, CTA (teks putih, kontras ≥ 5:1) |
+| `gradient-secondary` | `from-violet-700 to-fuchsia-700` | Aksen penjual, badge "Jastiper Terpercaya", sorotan |
+| `gradient-hero` | `from-teal-700 via-cyan-700 to-violet-700` (animasi geser) | Latar hero — teks putih di atasnya kontras ≥ 4.5:1 (strip header 4px boleh 500/600 karena dekoratif tanpa teks) |
+| `gradient-card` | `Palette::gradient()` — selalu stop 700/800 | Strip kartu trip, avatar inisial |
+| `hot` | `rose-600` / `rose-50` | "Segera tutup", kuota menipis |
+| `chip-*` | pasangan `{hue}-100` + `{hue}-800` (teal, sky, violet, fuchsia, amber, lime, rose, orange) | Chip kota/kategori — warna diambil bergiliran dari nama |
+| `blob-*` | `teal-200`, `violet-200`, `amber-200` blur 3xl, opasitas 40–60% | Dekorasi latar yang melayang pelan |
+
+Status order/trip tetap memakai peta warna §4 (semantik tidak berubah).
+
 ### 2.2 Tipografi
 - Font: **Plus Jakarta Sans** (Google Fonts, gratis) — fallback `ui-sans-serif, system-ui`.
 - Angka harga memakai `tabular-nums` agar sejajar.
@@ -66,6 +82,21 @@ Aturan: warna **tidak boleh** menjadi satu-satunya penanda (badge status selalu 
 
 ### 2.5 Ikon
 Heroicons (outline 24px untuk navigasi, solid 20px untuk dalam tombol). Ikon tanpa teks wajib `aria-label`.
+
+### 2.6 Gerak & animasi (revisi)
+| Pola | Kelas/utilitas | Durasi | Dipakai di |
+|---|---|---|---|
+| Masuk halaman | `animate-fade-up` + `.stagger` (jeda 60ms per anak) | 500ms ease-out | Isi `<main>`, daftar kartu |
+| Muncul saat di-scroll | `x-intersect` → `.reveal-in` (geser dari bawah/samping) | 600ms | Seksi beranda, daftar produk |
+| Geser horizontal | `animate-slide-in-right` / `-left` | 400ms | Toast, drawer, panel filter mobile |
+| Membesar | `animate-scale-in` | 200ms | Modal, dropdown |
+| Melayang | `animate-float` | 6s loop | Blob latar, ilustrasi hero |
+| Gradasi bergerak | `animate-gradient-x` + `bg-[length:200%_200%]` | 8s loop | Hero, strip header |
+| Shimmer | `.skeleton` | 1.5s loop | Loading skeleton |
+| Interaksi | `hover:-translate-y-1 hover:shadow-lg`, `active:scale-[0.97]` | 150–200ms | Kartu, tombol |
+| Indikator aktif | pill yang bergeser (`transition-all`) | 250ms | Bottom nav, tab status |
+
+Semua animasi otomatis nonaktif pada `prefers-reduced-motion: reduce` (aksesibilitas, §7).
 
 ---
 

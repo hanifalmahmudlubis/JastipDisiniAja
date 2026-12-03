@@ -3,10 +3,10 @@
 @php
     $menu = [
         ['label' => 'Ringkasan', 'icon' => 'chart-bar', 'route' => 'seller.dashboard', 'pattern' => 'seller'],
-        ['label' => 'Trip', 'icon' => 'calendar', 'route' => 'seller.dashboard', 'pattern' => 'seller/trips*'],
-        ['label' => 'Pesanan masuk', 'icon' => 'receipt', 'route' => 'seller.dashboard', 'pattern' => 'seller/orders*'],
-        ['label' => 'Titik Ambil', 'icon' => 'map-pin', 'route' => 'seller.dashboard', 'pattern' => 'seller/pickup-points*'],
-        ['label' => 'Ulasan', 'icon' => 'star', 'route' => 'seller.dashboard', 'pattern' => 'seller/reviews*'],
+        ['label' => 'Trip', 'icon' => 'calendar', 'route' => 'seller.trips.index', 'pattern' => 'seller/trips*'],
+        ['label' => 'Pesanan masuk', 'icon' => 'receipt', 'route' => 'seller.orders.index', 'pattern' => 'seller/orders*'],
+        ['label' => 'Titik Ambil', 'icon' => 'map-pin', 'route' => 'seller.pickup-points.index', 'pattern' => 'seller/pickup-points*'],
+        ['label' => 'Ulasan', 'icon' => 'star', 'route' => 'seller.reviews.index', 'pattern' => 'seller/reviews*'],
     ];
 @endphp
 <x-app-layout :title="$title">
@@ -18,7 +18,7 @@
                     @php($active = request()->is($item['pattern']))
                     <li>
                         <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}" @if ($active) aria-current="page" @endif
-                            class="flex h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium {{ $active ? 'bg-teal-50 text-teal-700' : 'text-stone-700 hover:bg-stone-100' }}">
+                            class="flex h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition-all duration-200 {{ $active ? 'bg-gradient-to-r from-teal-700 to-cyan-700 text-white shadow-md shadow-teal-700/20' : 'bg-white/70 text-stone-700 ring-1 ring-stone-200 hover:-translate-y-0.5 hover:ring-teal-700/40 md:bg-transparent md:ring-0 md:hover:translate-x-1 md:hover:translate-y-0' }}">
                             <x-icon :name="$item['icon']" class="size-5" />
                             {{ $item['label'] }}
                         </a>
@@ -26,7 +26,7 @@
                 @endforeach
             </ul>
         </nav>
-        <div class="space-y-6">
+        <div class="space-y-6 stagger">
             {{ $slot }}
         </div>
     </div>

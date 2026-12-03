@@ -22,10 +22,12 @@ class EnsureRole
         }
 
         foreach ($roles as $role) {
-            $allowed = match (UserRole::from($role)) {
+            // Role tak dikenal (salah ketik di route) → gagal tertutup (403), bukan 500.
+            $allowed = match (UserRole::tryFrom($role)) {
                 UserRole::Admin => $user->isAdmin(),
                 UserRole::Seller => $user->isSeller(),
                 UserRole::Buyer => true,
+                null => false,
             };
 
             if ($allowed) {

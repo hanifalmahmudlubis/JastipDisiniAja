@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use App\Enums\TripStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -65,6 +67,26 @@ class Trip extends Model
     public function pickupPoints(): BelongsToMany
     {
         return $this->belongsToMany(PickupPoint::class, 'trip_pickup_points');
+    }
+
+    /** Status trip yang boleh tampil di katalog publik (desain §5.7). */
+    public const PUBLIC_STATUSES = [
+        TripStatus::Open, TripStatus::Closed, TripStatus::Shopping, TripStatus::Delivering, TripStatus::Finished,
+    ];
+
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::PUBLIC_STATUSES);
+    }
+
+    /** Eager load standar untuk kartu trip (hindari N+1). */
+    public function scopeWithCardData(Builder $query): Builder
+    {
+        return $query->with(['originCity:id,name', 'destinationCity:id,name', 'seller:id,name,role', 'seller.sellerProfile'])
+            ->withCount([
+                'products' => fn (Builder $q) => $q->visibleToPublic(),
+                'orders as active_orders_count' => fn (Builder $q) => $q->whereNotIn('status', [OrderStatus::Cancelled, OrderStatus::Refunded]),
+            ]);
     }
 
     public function isOpenForOrders(): bool

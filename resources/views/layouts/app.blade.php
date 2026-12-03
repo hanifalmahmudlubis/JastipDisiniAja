@@ -6,13 +6,22 @@
 <body class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Langsung ke konten</a>
 
-    {{-- Header sticky (DESIGN.md §5.1) --}}
-    <header class="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+    @include('partials.backdrop')
+
+    {{-- Header sticky (DESIGN.md §5.1) dengan strip gradasi bergerak (§2.6) --}}
+    <header class="sticky top-0 z-40 border-b border-stone-200/70 bg-white/80 backdrop-blur-xl">
+        <div aria-hidden="true" class="h-1 w-full bg-gradient-to-r from-teal-600 via-cyan-500 to-violet-600 bg-[length:200%_200%] animate-gradient-x"></div>
         <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:px-6">
             <a href="{{ url('/') }}" class="shrink-0"><x-logo /></a>
 
             <nav class="ml-6 hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Menu utama">
                 <a href="{{ url('/') }}" class="rounded-lg px-3 py-2 hover:bg-stone-100 {{ request()->is('/') ? 'text-teal-700' : 'text-stone-700' }}">Beranda</a>
+                <a href="{{ route('trips.index') }}" class="rounded-lg px-3 py-2 hover:bg-stone-100 {{ request()->is('trips*') ? 'text-teal-700' : 'text-stone-700' }}">Cari trip</a>
+                @auth
+                    @unless (auth()->user()->isSeller() || auth()->user()->isAdmin())
+                        <a href="{{ route('seller.apply') }}" class="rounded-lg px-3 py-2 text-violet-700 hover:bg-violet-50">Jadi jastiper</a>
+                    @endunless
+                @endauth
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">Pesanan</a>
                     @if (auth()->user()->isSeller())
@@ -63,25 +72,32 @@
         </div>
     @endisset
 
-    <main id="konten" class="mx-auto max-w-6xl px-4 pb-24 pt-4 md:px-6 md:pb-10 md:pt-6">
+    <main id="konten" class="mx-auto max-w-6xl animate-fade-up px-4 pb-28 pt-4 md:px-6 md:pb-12 md:pt-6">
         {{ $slot }}
     </main>
 
     {{-- Bottom nav mobile (DESIGN.md §5.1) --}}
-    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white md:hidden" aria-label="Navigasi bawah">
-        <div class="grid grid-cols-4">
+    <nav class="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-stone-200/70 bg-white/90 shadow-xl shadow-stone-900/10 backdrop-blur-xl md:hidden" aria-label="Navigasi bawah">
+        <div class="relative grid grid-cols-4">
             @php
                 $tabs = [
                     ['label' => 'Beranda', 'icon' => 'home', 'href' => url('/'), 'active' => request()->is('/')],
-                    ['label' => 'Cari', 'icon' => 'magnifying-glass', 'href' => url('/'), 'active' => request()->is('trips*')],
+                    ['label' => 'Cari', 'icon' => 'magnifying-glass', 'href' => route('trips.index'), 'active' => request()->is('trips*')],
                     ['label' => 'Pesanan', 'icon' => 'receipt', 'href' => auth()->check() ? route('dashboard') : route('login'), 'active' => request()->is('orders*', 'dashboard')],
                     ['label' => 'Akun', 'icon' => 'user', 'href' => auth()->check() ? route('profile.edit') : route('login'), 'active' => request()->is('profile*')],
                 ];
             @endphp
+            @php($activeIndex = collect($tabs)->search(fn ($t) => $t['active']))
+            @if ($activeIndex !== false)
+                {{-- Pill aktif yang bergeser ke tab terpilih --}}
+                <span aria-hidden="true" class="absolute inset-y-1.5 w-1/4 px-1.5 transition-all duration-300 ease-out" style="left: {{ $activeIndex * 25 }}%">
+                    <span class="block h-full rounded-xl bg-gradient-to-br from-teal-50 to-violet-50 ring-1 ring-teal-700/10"></span>
+                </span>
+            @endif
             @foreach ($tabs as $tab)
                 <a href="{{ $tab['href'] }}" @if ($tab['active']) aria-current="page" @endif
-                    class="flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium {{ $tab['active'] ? 'text-teal-700' : 'text-stone-600' }}">
-                    <x-icon :name="$tab['icon']" class="size-6" />
+                    class="relative flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors {{ $tab['active'] ? 'text-teal-700' : 'text-stone-600 hover:text-teal-700' }}">
+                    <x-icon :name="$tab['icon']" class="size-6 transition-transform duration-200 {{ $tab['active'] ? 'scale-110' : '' }}" />
                     {{ $tab['label'] }}
                 </a>
             @endforeach

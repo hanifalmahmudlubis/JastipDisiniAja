@@ -31,7 +31,7 @@
 
     <div x-show="drawer" x-cloak class="fixed inset-0 z-40 bg-stone-900/50 lg:hidden" x-on:click="drawer = false"></div>
 
-    <aside class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full overflow-y-auto border-r border-stone-200 bg-white p-4 transition-transform lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full overflow-y-auto border-r border-stone-200/70 bg-white/90 p-4 backdrop-blur-xl transition-transform duration-300 ease-out lg:translate-x-0"
         :class="drawer && 'translate-x-0'" x-on:keydown.escape.window="drawer = false" aria-label="Menu admin">
         <div class="mb-6 flex items-center justify-between">
             <a href="{{ route('admin.dashboard') }}"><x-logo /></a>
@@ -45,7 +45,7 @@
                     @php($active = request()->is($item['pattern']))
                     <li>
                         <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}" @if ($active) aria-current="page" @endif
-                            class="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium {{ $active ? 'bg-teal-50 text-teal-700' : 'text-stone-700 hover:bg-stone-100' }}">
+                            class="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-200 {{ $active ? 'bg-gradient-to-r from-teal-700 to-cyan-700 text-white shadow-md shadow-teal-700/20' : 'text-stone-700 hover:translate-x-1 hover:bg-stone-100' }}">
                             <x-icon :name="$item['icon']" class="size-5" />
                             {{ $item['label'] }}
                         </a>
@@ -61,7 +61,8 @@
         </form>
     </aside>
 
-    <main id="konten" class="px-4 py-6 lg:ml-64 lg:px-8">
+    @include('partials.backdrop')
+    <main id="konten" class="animate-fade-up px-4 py-6 lg:ml-64 lg:px-8">
         <div class="mx-auto max-w-6xl space-y-6">
             {{ $slot }}
         </div>

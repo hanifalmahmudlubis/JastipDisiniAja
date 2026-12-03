@@ -47,11 +47,32 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('aria-invalid="true"', $html);
     }
 
-    public function test_button_variants_use_design_tokens(): void
+    public function test_button_variants_use_colorful_tokens_and_motion(): void
     {
-        $this->assertStringContainsString('bg-teal-700', Blade::render('<x-button>Simpan</x-button>'));
+        $primary = Blade::render('<x-button>Simpan</x-button>');
+        $this->assertStringContainsString('from-teal-700', $primary);
+        $this->assertStringContainsString('to-cyan-700', $primary);
+        $this->assertStringContainsString('hover:-translate-y-0.5', $primary);
+        $this->assertStringContainsString('active:scale-[0.97]', $primary);
+        $this->assertStringContainsString('h-11', $primary);
+        $this->assertStringContainsString('from-violet-700', Blade::render('<x-button variant="accent">Ikuti</x-button>'));
         $this->assertStringContainsString('bg-red-700', Blade::render('<x-button variant="danger">Hapus</x-button>'));
-        $this->assertStringContainsString('h-11', Blade::render('<x-button>Simpan</x-button>'));
+    }
+
+    public function test_pages_animate_in_and_have_decorative_blobs(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        $this->assertStringContainsString('animate-fade-up', $html);
+        $this->assertStringContainsString('animate-float', $html);
+        $this->assertStringContainsString('animate-gradient-x', $html);
+    }
+
+    public function test_reduced_motion_is_respected_in_css(): void
+    {
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $css);
     }
 
     public function test_icon_without_label_is_hidden_from_screen_readers(): void
