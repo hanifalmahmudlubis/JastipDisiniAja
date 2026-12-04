@@ -1,34 +1,23 @@
 <x-app-layout title="Beranda">
-    {{-- Hero: blok kuning + tiket jastip nyata yang paling cepat tutup (DESIGN.md revisi 4 Des 2026) --}}
-    <section class="grid items-center gap-8 rounded-[20px] bg-sun-400 px-6 py-10 md:grid-cols-[1.2fr_1fr] md:px-10 md:py-14">
-        <div class="max-w-xl">
-            <h1 class="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-ink-900 md:text-[3.4rem]">Titip barang dari kota yang belum sempat kamu datangi.</h1>
-            <p class="mt-4 text-base text-ink-800 md:text-lg">Cari jastiper yang sedang berangkat ke sana, titip sebelum pesanan ditutup, lalu pantau sampai barang di tanganmu.</p>
-            <form action="{{ route('trips.index') }}" method="GET" class="mt-6 flex max-w-md gap-2" role="search">
+    {{-- Hero petrol penuh, gaya katalog butik (DESIGN.md revisi 5) --}}
+    <section class="-mx-4 -mt-6 flex min-h-[26rem] flex-col justify-end bg-ocean-600 px-6 pb-10 pt-16 text-ink-50 md:mx-0 md:min-h-[30rem] md:px-12 md:pb-14">
+        <h1 class="max-w-3xl font-display text-[2.6rem] font-normal leading-[1.08] md:text-[4.2rem]">Oleh-oleh dari kota lain, dibawakan oleh yang sedang ke sana.</h1>
+        <p class="mt-5 max-w-xl text-base text-ink-50/85 md:text-lg">Titip ke jastiper yang sudah diperiksa admin. Bayar langsung ke mereka, pantau sampai barang di tanganmu.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="{{ route('trips.index') }}" class="inline-flex h-11 items-center border border-ink-50 px-7 text-xs uppercase tracking-[0.16em] transition-colors hover:bg-ink-50 hover:text-ocean-700">Lihat semua jastip</a>
+            <form action="{{ route('trips.index') }}" method="GET" class="flex h-11 min-w-0 flex-1 basis-64 items-center border-b border-ink-50/60 sm:max-w-xs" role="search">
                 <label for="hero-q" class="sr-only">Cari kota tujuan atau barang</label>
-                <input id="hero-q" name="q" type="search" placeholder="Bandung, bakpia, sepatu…"
-                    class="h-12 flex-1 rounded-lg border-2 border-ink-900 bg-white px-4 text-ink-900 placeholder:text-ink-500 focus:border-ocean-600 focus:ring-0">
-                <button class="h-12 rounded-lg bg-ink-900 px-5 font-semibold text-white hover:bg-ocean-700">Cari</button>
+                <input id="hero-q" name="q" type="search" placeholder="Cari kota atau barang"
+                    class="h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-ink-50 placeholder:text-ink-50/60 focus:ring-0">
+                <button class="text-ink-50"><x-icon name="magnifying-glass" label="Cari" class="size-5" /></button>
             </form>
         </div>
-
-        @if ($featured = $closingSoon->first())
-            <div class="hidden md:block">
-                <p class="mb-2 text-sm font-semibold text-ink-800">Paling cepat tutup</p>
-                <x-trip-card :trip="$featured" class="border-ink-900" />
-            </div>
-        @endif
     </section>
 
     @if ($popularCities->isNotEmpty())
-        <nav class="mt-6 flex flex-wrap items-center gap-2" aria-label="Kota tujuan populer">
-            <span class="mr-1 text-sm text-ink-600">Sering dituju:</span>
+        <nav class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-ink-300 pb-4" aria-label="Kota tujuan populer">
             @foreach ($popularCities as $city)
-                <a href="{{ route('trips.index', ['city' => $city->id]) }}"
-                    class="inline-flex items-center gap-1.5 rounded-md border border-ink-200 bg-white px-2.5 py-1 text-sm hover:border-ocean-600">
-                    <span class="font-display font-bold text-ocean-600">{{ \App\Support\Palette::code($city->name) }}</span>
-                    {{ \App\Support\Palette::shortCity($city->name) }}
-                </a>
+                <a href="{{ route('trips.index', ['city' => $city->id]) }}" class="text-[0.72rem] uppercase tracking-[0.14em] text-ink-600 hover:text-ink-900">{{ \App\Support\Palette::shortCity($city->name) }}</a>
             @endforeach
         </nav>
     @endif
@@ -38,23 +27,23 @@
             description="Jastip dari para jastiper muncul di sini begitu mereka mengumumkan perjalanan." class="mt-10" />
     @else
         <section class="mt-12" aria-labelledby="segera-tutup">
-            <div class="mb-4 flex items-baseline justify-between gap-4">
-                <h2 id="segera-tutup" class="font-display text-2xl font-bold tracking-tight">Segera tutup</h2>
-                <a href="{{ route('trips.index', ['sort' => 'closing']) }}" class="text-sm font-semibold text-ocean-700 hover:underline">Lihat semua</a>
+            <div class="mb-6 flex items-baseline justify-between gap-4">
+                <h2 id="segera-tutup" class="text-3xl">Segera tutup</h2>
+                <a href="{{ route('trips.index', ['sort' => 'closing']) }}" class="text-[0.72rem] uppercase tracking-[0.14em] text-ink-700 underline-offset-4 hover:underline">Lihat semua</a>
             </div>
-            <div class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+            <div class="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
                 @foreach ($closingSoon as $trip)
-                    <x-trip-card :trip="$trip" class="w-80 shrink-0 snap-start md:w-auto" />
+                    <x-trip-card :trip="$trip" class="w-72 shrink-0 snap-start md:w-auto" />
                 @endforeach
             </div>
         </section>
 
-        <section class="mt-12" aria-labelledby="trip-terbaru">
-            <div class="mb-4 flex items-baseline justify-between gap-4">
-                <h2 id="trip-terbaru" class="font-display text-2xl font-bold tracking-tight">Baru dibuka</h2>
-                <a href="{{ route('trips.index', ['sort' => 'newest']) }}" class="text-sm font-semibold text-ocean-700 hover:underline">Cari dan saring</a>
+        <section class="mt-16" aria-labelledby="trip-terbaru">
+            <div class="mb-6 flex items-baseline justify-between gap-4">
+                <h2 id="trip-terbaru" class="text-3xl">Baru dibuka</h2>
+                <a href="{{ route('trips.index', ['sort' => 'newest']) }}" class="text-[0.72rem] uppercase tracking-[0.14em] text-ink-700 underline-offset-4 hover:underline">Cari dan saring</a>
             </div>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($latest as $trip)
                     <x-trip-card :trip="$trip" />
                 @endforeach
@@ -63,12 +52,12 @@
     @endif
 
     @if (! auth()->check() || auth()->user()->isBuyer())
-        <section class="mt-14 flex flex-col gap-4 rounded-[20px] border-2 border-dashed border-ocean-600 p-6 md:flex-row md:items-center md:justify-between md:p-8">
+        <section class="mt-20 grid gap-6 bg-sun-200 px-6 py-10 md:grid-cols-[1fr_auto] md:items-end md:px-12 md:py-14">
             <div class="max-w-xl">
-                <h2 class="font-display text-2xl font-bold tracking-tight">Mau berangkat ke luar kota?</h2>
-                <p class="mt-1 text-ink-700">Buka jastip untuk perjalananmu. Admin memeriksa setiap jastiper dulu, jadi pembeli berani menitip.</p>
+                <h2 class="text-3xl md:text-4xl">Sedang merencanakan perjalanan?</h2>
+                <p class="mt-3 text-ink-700">Buka jastip untuk perjalananmu. Setiap jastiper diperiksa admin lebih dulu, jadi pembeli berani menitip.</p>
             </div>
-            <x-button :href="auth()->check() ? route('seller.apply') : route('register', ['as' => 'seller'])" class="shrink-0">Ajukan jadi jastiper</x-button>
+            <x-button :href="auth()->check() ? route('seller.apply') : route('register', ['as' => 'seller'])">Ajukan jadi jastiper</x-button>
         </section>
     @endif
 </x-app-layout>

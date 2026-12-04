@@ -12,9 +12,9 @@
         @apply bg-ink-50 font-sans text-ink-900;
     }
 
-    /* Judul memakai Bricolage Grotesque (DESIGN.md revisi 4 Des 2026) */
+    /* Judul memakai Bodoni Moda berbobot normal — gaya katalog butik (DESIGN.md revisi 5). */
     h1, h2, h3 {
-        @apply font-display tracking-tight;
+        @apply font-display font-medium tracking-normal;
     }
 
     /* Fokus terlihat (DESIGN.md §7) */

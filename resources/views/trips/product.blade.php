@@ -6,7 +6,7 @@
     <div class="mt-4 grid gap-6 md:grid-cols-2">
         {{-- Galeri geser --}}
         <div x-data="{ i: 0, n: {{ max(1, $product->images->count()) }} }" class="space-y-3 ">
-            <div class="relative aspect-square overflow-hidden rounded-[20px] bg-ocean-50 border border-ink-200">
+            <div class="relative aspect-square overflow-hidden rounded-3xl bg-ocean-50 border border-ink-200">
                 @forelse ($product->images as $index => $image)
                     <img src="{{ Storage::disk('public')->url($image->path) }}" alt="{{ $product->name }} foto {{ $index + 1 }}"
                         x-show="i === {{ $index }}"

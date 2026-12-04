@@ -2,9 +2,9 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
 /**
- * Token desain "tiket jastip" (DESIGN.md revisi 4 Des 2026): TIGA warna cerah + netral tinta.
- *   ocean = biru tiket (aksi), sun = kuning stiker (sorotan), bloom = merah muda (perhatian/bahaya), ink = netral.
- * Jangan memakai palet warna bawaan Tailwind lain (teal, violet, amber, …) di view.
+ * Token desain "Butik" (DESIGN.md revisi 5): palet referensi editorial fashion.
+ *   ocean = petrol #285570 (aksi), sun = pasir #e3ded7 (permukaan/sorotan), ink = arang #333333 + kertas #faf7f6,
+ *   bloom = karat redup (HANYA error/bahaya). Jangan memakai palet Tailwind lain di view.
  *
  * @type {import('tailwindcss').Config}
  */
@@ -21,30 +21,34 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', 'ui-sans-serif', 'system-ui', ...defaultTheme.fontFamily.sans],
-                display: ['"Bricolage Grotesque"', 'Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                sans: ['Jost', 'ui-sans-serif', 'system-ui', ...defaultTheme.fontFamily.sans],
+                display: ['"Bodoni Moda"', 'Georgia', 'ui-serif', 'serif'],
             },
             colors: {
-                // Biru tiket — tombol, link, menu aktif. 600 = warna merek.
+                // Petrol — tombol, link, header atas, hero. 600 = warna merek #285570.
                 ocean: {
-                    50: '#EEF2FF', 100: '#DDE5FF', 200: '#BCCBFF', 300: '#90A9FF', 400: '#6283FF',
-                    500: '#3F66FF', 600: '#2D5BFF', 700: '#1F44D0', 800: '#1B38A6', 900: '#182F82',
+                    50: '#EEF3F6', 100: '#D9E4EA', 200: '#B3C8D4', 300: '#85A5B7', 400: '#557F97',
+                    500: '#3A6681', 600: '#285570', 700: '#1F455C', 800: '#183749', 900: '#122A38',
                 },
-                // Kuning stiker — sorotan & penanda waktu. 400 = warna merek (teks di atasnya: ink-900).
+                // Pasir — latar "foto" kartu, sorotan, potongan tiket. 200 = #e3ded7.
                 sun: {
-                    50: '#FFFBEB', 100: '#FFF3C2', 200: '#FFE68A', 300: '#FFD94F', 400: '#FFCB1F',
-                    500: '#F2B400', 600: '#C99200', 700: '#8A5F00', 800: '#6B4900', 900: '#4D3400',
+                    50: '#FAF7F6', 100: '#F2EFEB', 200: '#E3DED7', 300: '#D6CFC6', 400: '#C9C1B6',
+                    500: '#A89E90', 600: '#8A8071', 700: '#6B6357', 800: '#4D473F', 900: '#33302B',
                 },
-                // Merah muda — perhatian, notifikasi, aksi berbahaya. 400 = warna merek.
+                // Karat redup — hanya untuk error & aksi berbahaya.
                 bloom: {
-                    50: '#FFF0F6', 100: '#FFDCEA', 200: '#FFB8D4', 300: '#FF8CB8', 400: '#FF5C9A',
-                    500: '#F03A80', 600: '#D42369', 700: '#B3185A', 800: '#8A1346', 900: '#640E33',
+                    50: '#FBF2EF', 100: '#F5E0D9', 200: '#EBC0B3', 300: '#DC9A86', 400: '#C9765E',
+                    500: '#B05A43', 600: '#964834', 700: '#7C3828', 800: '#622C20', 900: '#4A2118',
                 },
-                // Netral tinta (sedikit kebiruan agar serasi dengan biru tiket).
+                // Arang + abu batu + kertas. 50 = #faf7f6, 300 = #cbcac7, 900 = #333333.
                 ink: {
-                    50: '#F6F7FB', 100: '#ECEDF4', 200: '#DCDEE9', 300: '#BDC0D3', 400: '#8D91AB',
-                    500: '#646987', 600: '#4E5372', 700: '#3B3F5C', 800: '#2A2E4A', 900: '#1D2140',
+                    50: '#FAF7F6', 100: '#F1EFEC', 200: '#DEDCD9', 300: '#CBCAC7', 400: '#9D9C99',
+                    500: '#6E6D6A', 600: '#575654', 700: '#474645', 800: '#3B3B3B', 900: '#333333',
                 },
+            },
+            // Sudut hampir siku seperti katalog butik; pil (rounded-full) tetap untuk avatar.
+            borderRadius: {
+                sm: '2px', DEFAULT: '2px', md: '3px', lg: '3px', xl: '4px', '2xl': '4px', '3xl': '6px',
             },
             keyframes: {
                 'grow-x': {

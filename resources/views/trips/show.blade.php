@@ -9,45 +9,40 @@
         <x-icon name="arrow-left" class="size-4" /> Kembali
     </a>
 
-    {{-- Hero = boarding pass besar (identitas utama, DESIGN.md revisi 4 Des 2026) --}}
-    <section class="mt-3 overflow-hidden rounded-[20px] border-2 border-ink-900 bg-white md:grid md:grid-cols-[1fr_15rem]">
-        <div class="p-6 md:p-8">
-            <div class="flex flex-wrap items-center gap-2">
-                <x-status-badge :status="$trip->status" />
+    {{-- Hero gaya halaman produk butik (DESIGN.md revisi 5) --}}
+    <section class="mt-4 grid gap-8 md:grid-cols-[1.1fr_1fr]">
+        <div class="relative flex aspect-[4/3] flex-col justify-between bg-sun-200 p-6 md:p-10">
+            @if ($trip->cover_path)
+                <img src="{{ Storage::disk('public')->url($trip->cover_path) }}" alt="Sampul {{ $trip->title }}" class="absolute inset-0 size-full object-cover">
+            @endif
+            <div class="relative">
                 @if ($trip->status === \App\Enums\TripStatus::Open)
                     <x-countdown :until="$trip->close_order_at" />
+                @else
+                    <x-status-badge :status="$trip->status" />
                 @endif
             </div>
-            <div class="mt-5 grid grid-cols-[auto_1fr_auto] items-end gap-4">
-                <div>
-                    <p class="font-display text-5xl font-extrabold leading-none tracking-tight md:text-7xl">{{ \App\Support\Palette::code($trip->originCity->name) }}</p>
-                    <p class="mt-2 text-sm text-ink-600">{{ $origin }}</p>
-                </div>
-                <div class="mb-8 flex items-center gap-2 text-ocean-600" aria-hidden="true">
-                    <span class="h-0 flex-1 border-t-2 border-dotted border-ink-300"></span>
-                    <svg viewBox="0 0 24 24" class="size-7" fill="currentColor"><path d="M21.5 15.5v-2l-8-5V3a1.5 1.5 0 0 0-3 0v5.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5z" transform="rotate(90 12 12)"/></svg>
-                    <span class="h-0 flex-1 border-t-2 border-dotted border-ink-300"></span>
-                </div>
-                <div class="text-right">
-                    <p class="font-display text-5xl font-extrabold leading-none tracking-tight text-ocean-600 md:text-7xl">{{ \App\Support\Palette::code($trip->destinationCity->name) }}</p>
-                    <p class="mt-2 text-sm text-ink-600">{{ $destination }}</p>
-                </div>
+            <div class="relative {{ $trip->cover_path ? 'text-white' : 'text-ink-900' }}">
+                <p class="text-base">dari {{ $origin }}</p>
+                <p class="font-display text-5xl italic leading-none md:text-7xl">{{ $destination }}</p>
             </div>
-            <h1 class="mt-6 max-w-2xl text-xl font-bold leading-snug md:text-2xl">{{ $trip->title }}</h1>
         </div>
 
-        {{-- Sobekan tiket: rincian perjalanan --}}
-        <dl class="grid grid-cols-2 gap-4 border-t-2 border-dashed border-ink-300 bg-sun-100 p-6 text-sm md:grid-cols-1 md:border-l-2 md:border-t-0 md:p-8">
-            <div><dt class="text-ink-600">Berangkat</dt><dd class="font-semibold">{{ \App\Support\Format::date($trip->depart_date) }} – {{ \App\Support\Format::date($trip->return_date) }}</dd></div>
-            <div><dt class="text-ink-600">Barang tiba sekitar</dt><dd class="font-semibold">{{ \App\Support\Format::date($trip->estimated_arrival_date) }}</dd></div>
-            <div><dt class="text-ink-600">Cara terima</dt><dd class="font-semibold">{{ $methods->map->label()->join(' atau ') }}</dd></div>
-            <div><x-share-button :url="route('trips.show', $trip)" :title="$trip->title" /></div>
-        </dl>
+        <div class="flex flex-col">
+            <h1 class="text-3xl leading-tight md:text-4xl">{{ $trip->title }}</h1>
+            <dl class="mt-6 divide-y divide-ink-300 border-y border-ink-300 text-sm">
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Berangkat</dt><dd class="text-right">{{ \App\Support\Format::date($trip->depart_date) }} – {{ \App\Support\Format::date($trip->return_date) }}</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Barang tiba sekitar</dt><dd class="text-right">{{ \App\Support\Format::date($trip->estimated_arrival_date) }}</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Cara terima</dt><dd class="text-right">{{ $methods->map->label()->join(' atau ') }}</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Pesanan ditutup</dt><dd class="text-right">{{ \App\Support\Format::datetime($trip->close_order_at) }}</dd></div>
+            </dl>
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                <x-share-button :url="route('trips.show', $trip)" :title="$trip->title" />
+                <x-report-button type="trip" :id="$trip->id" label="Laporkan" :subject="$trip->title" />
+            </div>
+        </div>
     </section>
 
-    <div class="mt-2 flex justify-end">
-        <x-report-button type="trip" :id="$trip->id" label="Laporkan trip" :subject="$trip->title" />
-    </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div class="space-y-6">
@@ -102,7 +97,7 @@
                 @endif
                 <dl class="mt-3 grid grid-cols-2 gap-2 text-center text-xs">
                     <div class="rounded-xl bg-ocean-50 p-2"><dt class="text-ink-600">Trip selesai</dt><dd class="text-lg font-bold text-ocean-700">{{ $profile?->completed_trips_count ?? 0 }}</dd></div>
-                    <div class="rounded-xl bg-bloom-50 p-2"><dt class="text-ink-600">Balas chat</dt><dd class="text-lg font-bold text-bloom-700">{{ $profile?->avg_response_minutes ? '±'.$profile->avg_response_minutes.'m' : '—' }}</dd></div>
+                    <div class="rounded-xl bg-sun-200 p-2"><dt class="text-ink-600">Balas chat</dt><dd class="text-lg font-bold text-ink-900">{{ $profile?->avg_response_minutes ? '±'.$profile->avg_response_minutes.'m' : '—' }}</dd></div>
                 </dl>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <x-button :href="route('sellers.show', $trip->seller)" variant="secondary" size="sm">Profil</x-button>

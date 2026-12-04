@@ -5,7 +5,35 @@
 
 ---
 
-> **REVISI BERLAKU — 4 Des 2026 "Tiket Jastip" (arahan pemilik produk):** desain dirombak total agar terasa
+> **REVISI BERLAKU — 5 "Butik" (arahan pemilik produk, berdasarkan gambar referensi toko pakaian editorial):**
+> menggantikan revisi "Tiket Jastip" dan semua revisi sebelumnya untuk warna, huruf, dan gaya. Aksesibilitas,
+> komponen, dan alur tetap berlaku.
+>
+> **Palet (dari referensi)** — nama token Tailwind tetap, nilainya diganti (`tailwind.config.js`):
+>
+> | Token | Hex utama | Peran |
+> |---|---|---|
+> | `ocean` (petrol) | `ocean-600` `#285570` | Aksi: tombol, link, bar atas, hero beranda, panel login |
+> | `sun` (pasir) | `sun-200` `#e3ded7` | Latar "foto" kartu jastip & produk, blok ajakan, sorotan |
+> | `ink` (arang/kertas) | `ink-900` `#333333`, `ink-300` `#cbcac7`, `ink-50` `#faf7f6` | Teks, garis tepi, latar halaman |
+> | `bloom` (karat redup) | `bloom-700` `#7C3828` | **Hanya** error, aksi berbahaya, sisa kuota/waktu kritis |
+>
+> Test `test_views_only_use_the_three_color_palette` menolak palet Tailwind lain di view.
+>
+> **Huruf:** *Bodoni Moda* (`font-display`, berbobot normal; miring untuk nama kota & logo) untuk judul;
+> *Jost* (`font-sans`) untuk teks. Menu, tombol, dan link sekunder memakai huruf kapital kecil berjarak
+> (`text-[0.72rem] uppercase tracking-[0.14em]`) seperti referensi — **hanya** di elemen navigasi/aksi, bukan label konten.
+>
+> **Bentuk:** sudut hampir siku (radius 2–4px via token), tanpa bayangan (kecuali dropdown/toast/modal), garis tepi `ink-300`.
+>
+> **Pola utama:** header = bar petrol tipis + menu kiri, logo serif miring di tengah, ikon kanan. Kartu jastip & produk
+> seperti katalog pakaian: blok pasir sebagai "foto" (rute kota dalam serif miring / foto produk), keterangan kecil di bawah.
+> Detail jastip seperti halaman produk: blok pasir besar kiri, judul serif + tabel rincian bergaris kanan.
+>
+> **Hindari:** gradasi, blob, animasi hias, panah "→", label kapital di atas judul konten, warna di luar palet.
+> Navigasi per role dan aturan akses tetap seperti revisi 4 Des (lihat CLAUDE.md).
+
+> **Revisi "Tiket Jastip" 4 Des 2026 (digantikan revisi 5 di atas):** desain dirombak total agar terasa
 > dibuat manusia, bersih, dan tidak ribet. Bagian ini **menggantikan** §2.1 (warna), §2.2 (huruf), §2.6 (animasi)
 > dan revisi 3 Des di bawah. Bagian lain (aksesibilitas, komponen, alur) tetap berlaku.
 >

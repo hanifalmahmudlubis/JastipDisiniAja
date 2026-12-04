@@ -52,31 +52,35 @@
 <body class="min-h-screen bg-ink-50 font-sans text-ink-900 antialiased">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Langsung ke konten</a>
 
-    <header class="sticky top-0 z-40 border-b border-ink-200 bg-white">
-        <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 md:px-6">
-            <a href="{{ match ($role) { 'seller' => route('seller.dashboard'), 'admin' => route('admin.dashboard'), default => url('/') } }}" class="shrink-0"><x-logo /></a>
-
-            @if ($role === 'seller')
-                <span class="hidden rounded-md bg-ocean-50 px-2 py-0.5 text-xs font-semibold text-ocean-800 sm:inline">Penjual</span>
-            @elseif ($role === 'admin')
-                <span class="hidden rounded-md bg-ink-900 px-2 py-0.5 text-xs font-semibold text-white sm:inline">Admin</span>
-            @endif
-
-            <nav class="ml-4 hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Menu utama">
+    {{-- Header butik (DESIGN.md revisi 5): bar petrol tipis + menu kiri, logo tengah, akun kanan --}}
+    <div class="bg-ocean-600 text-ink-50">
+        <p class="mx-auto max-w-6xl px-4 py-2 text-center text-[0.7rem] tracking-[0.12em] md:px-6">Pengiriman ke seluruh Indonesia &nbsp;/&nbsp; uang ditransfer langsung ke jastiper</p>
+    </div>
+    <header class="sticky top-0 z-40 border-b border-ink-300 bg-ink-50">
+        <div class="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 md:px-6">
+            <nav class="hidden items-center gap-6 md:flex" aria-label="Menu utama">
                 @foreach ($nav as $item)
                     <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
-                        class="rounded-lg px-3 py-2 transition-colors {{ $item['active'] ? 'bg-ocean-50 text-ocean-800' : 'text-ink-700 hover:bg-ink-100' }}">{{ $item['label'] }}</a>
+                        class="border-b py-1 text-[0.72rem] uppercase tracking-[0.14em] transition-colors {{ $item['active'] ? 'border-ink-900 text-ink-900' : 'border-transparent text-ink-600 hover:text-ink-900' }}">{{ $item['label'] }}</a>
                 @endforeach
             </nav>
+            <span class="md:hidden"></span>
 
-            <div class="ml-auto flex items-center gap-1">
+            <a href="{{ match ($role) { 'seller' => route('seller.dashboard'), 'admin' => route('admin.dashboard'), default => url('/') } }}" class="justify-self-center">
+                <x-logo />
+                @if (in_array($role, ['seller', 'admin'], true))
+                    <span class="mt-0.5 block text-center text-[0.6rem] uppercase tracking-[0.2em] text-ink-500">{{ $role === 'seller' ? 'Penjual' : 'Admin' }}</span>
+                @endif
+            </a>
+
+            <div class="flex items-center justify-end gap-1">
                 @if ($role === 'buyer')
                     @php($cartCount = app(\App\Services\CartService::class)->count($user))
-                    <a href="{{ route('cart') }}" class="relative grid size-11 place-items-center rounded-lg text-ink-700 hover:bg-ink-100"
+                    <a href="{{ route('cart') }}" class="relative grid size-10 place-items-center text-ink-800 hover:text-ocean-600"
                         x-data="{ count: {{ $cartCount }} }" x-on:cart-updated.window="count = $event.detail.count ?? count">
-                        <x-icon name="shopping-bag" label="Keranjang" />
+                        <x-icon name="shopping-bag" label="Keranjang" class="size-5" />
                         <span x-show="count > 0" x-text="count" {{ $cartCount ? '' : 'x-cloak' }}
-                            class="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-bloom-600 px-1 text-[11px] font-bold leading-5 text-white">{{ $cartCount }}</span>
+                            class="absolute right-0.5 top-1 grid min-w-4 place-items-center rounded-full bg-ocean-600 px-1 text-[10px] leading-4 text-white">{{ $cartCount }}</span>
                     </a>
                 @endif
 
@@ -85,26 +89,25 @@
 
                     <div x-data="{ open: false }" class="relative">
                         <button type="button" x-on:click="open = !open" x-on:click.outside="open = false"
-                            class="flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-ink-700 hover:bg-ink-100"
-                            :aria-expanded="open" aria-haspopup="menu" aria-label="Menu akun">
-                            <span class="grid size-8 place-items-center rounded-full bg-ocean-700 font-semibold text-white">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                            <span class="hidden max-w-32 truncate lg:inline">{{ $user->name }}</span>
-                            <x-icon name="chevron-down" class="size-4" />
+                            class="grid size-10 place-items-center text-ink-800 hover:text-ocean-600"
+                            :aria-expanded="open" aria-haspopup="menu" aria-label="Menu akun {{ $user->name }}">
+                            <x-icon name="user" class="size-5" />
                         </button>
                         <div x-show="open" x-cloak x-transition.opacity role="menu"
-                            class="absolute right-0 mt-2 w-56 rounded-xl bg-white p-1 text-sm shadow-lg ring-1 ring-ink-200">
-                            <p class="truncate px-3 py-2 text-xs text-ink-600">{{ $user->email }}</p>
+                            class="absolute right-0 mt-2 w-60 border border-ink-300 bg-white p-1 text-sm shadow-lg">
+                            <p class="px-3 pb-1 pt-2 font-medium text-ink-900">{{ $user->name }}</p>
+                            <p class="truncate px-3 pb-2 text-xs text-ink-500">{{ $user->email }}</p>
                             @foreach ($accountMenu as [$label, $href])
-                                <a href="{{ $href }}" class="block rounded-lg px-3 py-2 hover:bg-ink-100" role="menuitem">{{ $label }}</a>
+                                <a href="{{ $href }}" class="block px-3 py-2 hover:bg-sun-100" role="menuitem">{{ $label }}</a>
                             @endforeach
-                            <form method="POST" action="{{ route('logout') }}" class="border-t border-ink-100 pt-1">
+                            <form method="POST" action="{{ route('logout') }}" class="border-t border-ink-200 pt-1">
                                 @csrf
-                                <button class="block w-full rounded-lg px-3 py-2 text-left text-bloom-700 hover:bg-bloom-50" role="menuitem">Keluar</button>
+                                <button class="block w-full px-3 py-2 text-left text-bloom-700 hover:bg-bloom-50" role="menuitem">Keluar</button>
                             </form>
                         </div>
                     </div>
                 @else
-                    <x-button :href="route('login')" variant="ghost" size="sm">Masuk</x-button>
+                    <a href="{{ route('login') }}" class="px-2 text-[0.72rem] uppercase tracking-[0.14em] text-ink-700 hover:text-ink-900">Masuk</a>
                     <x-button :href="route('register')" size="sm">Daftar</x-button>
                 @endauth
             </div>
@@ -133,11 +136,11 @@
 
     {{-- Navigasi bawah (HP): menu yang sama dengan header, sesuai role --}}
     @php($tabs = $role === 'guest' ? [...$nav, ['label' => 'Masuk', 'icon' => 'user', 'href' => route('login'), 'active' => request()->is('login')]] : [...$nav, ['label' => 'Akun', 'icon' => 'user', 'href' => route('profile.edit'), 'active' => request()->is('profile*')]])
-    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-white md:hidden" aria-label="Navigasi bawah">
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-ink-300 bg-ink-50 md:hidden" aria-label="Navigasi bawah">
         <div class="grid" style="grid-template-columns: repeat({{ count($tabs) }}, minmax(0, 1fr))">
             @foreach ($tabs as $tab)
                 <a href="{{ $tab['href'] }}" @if ($tab['active']) aria-current="page" @endif
-                    class="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors {{ $tab['active'] ? 'text-ocean-700' : 'text-ink-600 hover:text-ocean-700' }}">
+                    class="flex h-16 flex-col items-center justify-center gap-1 text-[10px] uppercase tracking-[0.1em] transition-colors {{ $tab['active'] ? 'text-ocean-600' : 'text-ink-500 hover:text-ink-900' }}">
                     <x-icon :name="$tab['icon']" class="size-6" />
                     {{ $tab['label'] }}
                 </a>

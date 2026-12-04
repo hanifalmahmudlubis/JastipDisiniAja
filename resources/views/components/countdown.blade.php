@@ -1,6 +1,6 @@
 @props(['until', 'compact' => false])
 {{--
-    Stiker kuning batas tutup pesanan (DESIGN.md revisi). < 24 jam → merah muda; lewat → "Ditutup".
+    Batas tutup pesanan (DESIGN.md revisi 5): teks kecil di atas pasir; < 24 jam → karat; lewat → "Ditutup".
     Waktu dikirim sebagai ISO UTC; perhitungan di browser.
 --}}
 @php($iso = $until->copy()->utc()->format('Y-m-d\TH:i:s\Z'))
@@ -16,9 +16,9 @@
         },
     }"
     x-init="tick(); setInterval(() => tick(), 1000)"
-    :class="left <= 0 ? 'bg-ink-100 text-ink-700' : (left < 86400000 ? 'bg-bloom-400 text-ink-900' : 'bg-sun-400 text-ink-900')"
-    {{ $attributes->merge(['class' => 'inline-flex items-center gap-1 rounded-md bg-sun-400 px-2 py-1 text-xs font-semibold tabular-nums text-ink-900']) }}>
-    <x-icon name="clock" class="size-4" />
+    :class="left <= 0 ? 'bg-ink-100 text-ink-600' : (left < 86400000 ? 'bg-bloom-50 text-bloom-700' : 'bg-ink-50 text-ink-900')"
+    {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 rounded-sm bg-ink-50 px-2 py-1 text-xs tabular-nums text-ink-900']) }}>
+    <x-icon name="clock" class="size-3.5" />
     <span x-show="left > 0">{{ $compact ? 'Tutup' : 'Tutup dalam' }}</span>
-    <span x-text="label">{{ \App\Support\Format::datetime($until) }}</span>
+    <span x-text="label" class="font-medium">{{ \App\Support\Format::datetime($until) }}</span>
 </time>

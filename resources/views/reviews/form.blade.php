@@ -7,7 +7,7 @@
 
     <form method="POST" enctype="multipart/form-data" novalidate
         action="{{ $review->exists ? route('orders.review.update', $order) : route('orders.review.store', $order) }}"
-        class="mx-auto mt-4 max-w-xl space-y-6 overflow-hidden rounded-[20px] bg-white ring-1 ring-ink-200"
+        class="mx-auto mt-4 max-w-xl space-y-6 overflow-hidden rounded-3xl bg-white ring-1 ring-ink-200"
         x-data="{ rating: {{ (int) old('rating', $review->rating) }} }" x-on:change="rating = Number(new FormData($el).get('rating') || 0)">
         @csrf
         @if ($review->exists) @method('PUT') @endif

@@ -214,6 +214,6 @@ Sprint 1–8 selesai dan sudah di-push. Penyimpangan dari rencana awal:
 | 2FA admin | TOTP Fortify wajib | **Dihapus** atas keputusan pemilik; admin dilindungi password, rate limit login, audit log |
 | Akses role | Penjual tetap bisa membeli | **Hanya pembeli yang memesan**; menu & route dipisah per role; notifikasi in-app ditulis langsung (tanpa menunggu queue) |
 | Fitur | Custom request, rating pembeli, statistik penjual, bookmark/follow/langganan kota | **Dihapus** (di luar alur inti); tabelnya di-drop lewat migrasi `drop_pruned_feature_tables` |
-| Desain | Berwarna penuh animasi | **"Tiket Jastip"**: 3 warna (biru, kuning, merah muda) + netral, Bricolage Grotesque + Figtree, kartu boarding pass, tanpa gradasi/animasi hias |
+| Desain | Berwarna penuh animasi | **"Butik"** (referensi toko pakaian editorial): petrol #285570, pasir #e3ded7, kertas #faf7f6, abu #cbcac7, arang #333333; Bodoni Moda + Jost; kartu katalog berblok pasir; sudut siku, tanpa gradasi/animasi hias |
 | Kode | — | Peta struktur kode: `graphify-out/` (lokal, tidak di-commit) |
 

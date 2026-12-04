@@ -1,5 +1,5 @@
 <x-app-layout title="Syarat & Ketentuan">
-    <article class="mx-auto max-w-3xl space-y-6 rounded-[20px] bg-white p-6 text-sm leading-relaxed text-ink-800 border border-ink-200 md:p-10 md:text-base">
+    <article class="mx-auto max-w-3xl space-y-6 rounded-3xl bg-white p-6 text-sm leading-relaxed text-ink-800 border border-ink-200 md:p-10 md:text-base">
         <header>
             <p class="text-sm font-semibold text-ocean-700">Berlaku sejak 4 Desember 2026</p>
             <h1 class="mt-1 text-2xl font-extrabold md:text-3xl">Syarat &amp; Ketentuan JastipKu</h1>

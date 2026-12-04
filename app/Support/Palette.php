@@ -9,14 +9,9 @@ namespace App\Support;
 class Palette
 {
     private const CHIPS = [
-        'bg-ocean-100 text-ocean-800 ring-ocean-700/20',
-        'bg-ocean-100 text-ocean-800 ring-ocean-700/20',
-        'bg-bloom-100 text-bloom-800 ring-bloom-700/20',
-        'bg-bloom-100 text-bloom-800 ring-bloom-700/20',
-        'bg-sun-100 text-sun-800 ring-sun-700/20',
-        'bg-sun-100 text-sun-800 ring-sun-700/20',
-        'bg-bloom-100 text-bloom-800 ring-bloom-700/20',
-        'bg-sun-100 text-sun-800 ring-sun-700/20',
+        'bg-ocean-50 text-ocean-800 ring-ocean-200',
+        'bg-sun-200 text-ink-900 ring-sun-300',
+        'bg-ink-100 text-ink-800 ring-ink-300',
     ];
 
     /**
@@ -25,13 +20,9 @@ class Palette
      */
     private const GRADIENTS = [
         'from-ocean-700 to-ocean-700',
-        'from-ocean-700 to-ocean-700',
-        'from-bloom-700 to-bloom-700',
-        'from-ocean-700 to-ocean-700',
-        'from-ocean-700 to-ocean-700',
-        'from-ocean-700 to-ocean-700',
-        'from-bloom-700 to-bloom-700',
+        'from-ocean-800 to-ocean-800',
         'from-ink-700 to-ink-700',
+        'from-sun-700 to-sun-700',
     ];
 
     public static function chip(string $name): string

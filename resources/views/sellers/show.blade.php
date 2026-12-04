@@ -1,6 +1,6 @@
 @php($profile = $seller->sellerProfile)
 <x-app-layout :title="$profile->shop_name">
-    <section class="relative overflow-hidden rounded-[20px] bg-bloom-700 p-6 text-white md:p-8">
+    <section class="relative overflow-hidden rounded-3xl bg-bloom-700 p-6 text-white md:p-8">
         <div class="relative flex flex-wrap items-center gap-4 ">
             <span class="grid size-20 place-items-center rounded-xl bg-white/20 text-3xl font-extrabold ring-2 ring-white/40 ">{{ mb_strtoupper(mb_substr($profile->shop_name, 0, 1)) }}</span>
             <div class="min-w-0 space-y-1">

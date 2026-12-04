@@ -54,7 +54,7 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('bg-gradient', $primary);
         $this->assertStringNotContainsString('translate-y', $primary);
         $this->assertStringContainsString('h-11', $primary);
-        $this->assertStringContainsString('bg-sun-400', Blade::render('<x-button variant="accent">Ikuti</x-button>'));
+        $this->assertStringContainsString('bg-sun-200', Blade::render('<x-button variant="accent">Ikuti</x-button>'));
         $this->assertStringContainsString('bg-bloom-700', Blade::render('<x-button variant="danger">Hapus</x-button>'));
     }
 
@@ -82,7 +82,7 @@ class ComponentsTest extends TestCase
 
     public function test_home_page_uses_app_layout(): void
     {
-        $this->get('/')->assertOk()->assertSee('jastipku')->assertSee('family=Bricolage+Grotesque', false);
+        $this->get('/')->assertOk()->assertSee('JastipKu')->assertSee('family=Bodoni+Moda', false);
     }
 
     public function test_seller_layout_has_seller_menu(): void
