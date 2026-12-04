@@ -5,7 +5,6 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\BuyerFulfillmentController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\CustomRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
@@ -16,7 +15,6 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Seller;
 use App\Http\Controllers\SellerApplicationController;
 use App\Http\Controllers\SellerProfileController;
-use App\Http\Controllers\SocialController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\Webhooks\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -40,8 +38,15 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::post('/webhooks/shipping/{provider}', [WebhookController::class, 'shipping'])->name('webhooks.shipping');
 });
 
+// Setelah login: arahkan ke "rumah" masing-masing role.
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $user = request()->user();
+
+    return redirect()->route(match (true) {
+        $user->isAdmin() => 'admin.dashboard',
+        $user->isSeller() => 'seller.dashboard',
+        default => 'orders.index',
+    });
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 /*
@@ -52,6 +57,40 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+
+    // Chat: semua role (admin membalas bantuan & sengketa); memulai chat ke penjual hanya pembeli.
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/chat/{conversation}/hide', [ChatController::class, 'hide'])->name('chat.hide');
+    Route::post('/chat/{conversation}/block', [ChatController::class, 'block'])->name('chat.block');
+    Route::get('/chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
+
+    // File privat — selalu lewat policy.
+    Route::get('/files/payments/{payment}', [PrivateFileController::class, 'paymentProof'])->name('files.payment-proof');
+    Route::get('/files/messages/{message}', [PrivateFileController::class, 'messageAttachment'])->name('files.message-attachment');
+    Route::get('/files/reports/{report}', [PrivateFileController::class, 'reportEvidence'])->name('files.report-evidence');
+    Route::get('/files/orders/{order}/receipts/{index}', [PrivateFileController::class, 'receipt'])->whereNumber('index')->name('files.receipt');
+    Route::get('/files/seller-applications/{profile}/{type}', [PrivateFileController::class, 'sellerDocument'])
+        ->name('files.seller-document');
+
+    // Pengajuan jadi penjual — selalu ditinjau admin (penjual aktif diarahkan ke tokonya, admin ditolak).
+    Route::get('/seller/apply', [SellerApplicationController::class, 'create'])->name('seller.apply');
+    Route::post('/seller/apply', [SellerApplicationController::class, 'store'])
+        ->middleware('throttle:uploads')->name('seller.apply.store');
+
+    // Pembeli & penjual (bukan admin): hubungi admin, laporkan konten.
+    Route::middleware('role:buyer,seller')->group(function () {
+        Route::post('/chat/support', [ChatController::class, 'support'])->middleware('throttle:3,10')->name('chat.support');
+        Route::post('/reports', [ReportController::class, 'store'])->middleware(['throttle:10,10', 'throttle:uploads'])->name('reports.store');
+    });
+});
+
+/*
+| Khusus pembeli — penjual & admin tidak memesan jastip (revisi 4 Des 2026)
+*/
+Route::middleware(['auth', 'role:buyer'])->group(function () {
     Route::view('/cart', 'cart.index')->name('cart');
     Route::get('/checkout/{trip}', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/{trip}', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
@@ -72,46 +111,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/review/edit', [ReviewController::class, 'edit'])->name('orders.review.edit');
     Route::put('/orders/{order}/review', [ReviewController::class, 'update'])->name('orders.review.update');
     Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->name('reviews.helpful');
-    Route::get('/files/payments/{payment}', [PrivateFileController::class, 'paymentProof'])->name('files.payment-proof');
-    Route::get('/files/messages/{message}', [PrivateFileController::class, 'messageAttachment'])->name('files.message-attachment');
-    Route::get('/custom-requests', [CustomRequestController::class, 'index'])->name('custom-requests.index');
-    Route::post('/trips/{trip}/custom-requests', [CustomRequestController::class, 'store'])->middleware('throttle:10,10')->name('custom-requests.store');
-    Route::post('/custom-requests/{customRequest}/cancel', [CustomRequestController::class, 'cancel'])->name('custom-requests.cancel');
-    Route::get('/files/reports/{report}', [PrivateFileController::class, 'reportEvidence'])->name('files.report-evidence');
-    Route::post('/reports', [ReportController::class, 'store'])->middleware(['throttle:10,10', 'throttle:uploads'])->name('reports.store');
-    Route::get('/files/orders/{order}/receipts/{index}', [PrivateFileController::class, 'receipt'])->whereNumber('index')->name('files.receipt');
 
-    Route::post('/sellers/{user}/follow', [SocialController::class, 'follow'])->name('sellers.follow');
-    Route::delete('/sellers/{user}/follow', [SocialController::class, 'unfollow'])->name('sellers.unfollow');
-    Route::post('/me/cities/{city}', [SocialController::class, 'subscribeCity'])->name('cities.subscribe');
-    Route::delete('/me/cities/{city}', [SocialController::class, 'unsubscribeCity'])->name('cities.unsubscribe');
-    Route::post('/trips/{trip}/bookmark', [SocialController::class, 'bookmark'])->name('trips.bookmark');
-    Route::delete('/trips/{trip}/bookmark', [SocialController::class, 'unbookmark'])->name('trips.unbookmark');
-    Route::get('/me/following', [SocialController::class, 'following'])->name('me.following');
-    Route::get('/me/cities', [SocialController::class, 'cities'])->name('me.cities');
-    Route::get('/me/bookmarks', [SocialController::class, 'bookmarks'])->name('me.bookmarks');
-
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
-    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
-
-    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat/start', [ChatController::class, 'start'])->middleware('throttle:20,1')->name('chat.start');
-    Route::post('/chat/support', [ChatController::class, 'support'])->middleware('throttle:3,10')->name('chat.support');
-    Route::post('/chat/{conversation}/hide', [ChatController::class, 'hide'])->name('chat.hide');
-    Route::post('/chat/{conversation}/block', [ChatController::class, 'block'])->name('chat.block');
-    Route::get('/chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
 
     Route::resource('me/addresses', AddressController::class)->except('show')->names('addresses');
     Route::post('me/addresses/{address}/default', [AddressController::class, 'makeDefault'])->name('addresses.default');
 
-    Route::get('/seller/apply', [SellerApplicationController::class, 'create'])->name('seller.apply');
-    Route::post('/seller/apply', [SellerApplicationController::class, 'store'])
-        ->middleware('throttle:uploads')->name('seller.apply.store');
-
-    // File privat — selalu lewat policy.
-    Route::get('/files/seller-applications/{profile}/{type}', [PrivateFileController::class, 'sellerDocument'])
-        ->name('files.seller-document');
 });
 
 /*
@@ -135,12 +140,6 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
     Route::resource('trips.products', Seller\ProductController::class)->only(['create', 'edit', 'destroy'])->scoped();
 
     Route::resource('pickup-points', Seller\PickupPointController::class)->except('show');
-
-    Route::get('custom-requests', [Seller\CustomRequestController::class, 'index'])->name('custom-requests.index');
-    Route::post('custom-requests/{customRequest}/quote', [Seller\CustomRequestController::class, 'quote'])->name('custom-requests.quote');
-    Route::post('custom-requests/{customRequest}/reject', [Seller\CustomRequestController::class, 'reject'])->name('custom-requests.reject');
-    Route::get('stats', Seller\StatsController::class)->name('stats');
-    Route::post('orders/{order}/buyer-rating', [Seller\BuyerRatingController::class, 'store'])->name('orders.buyer-rating');
 
     Route::get('reviews', [Seller\ReviewController::class, 'index'])->name('reviews.index');
     Route::post('reviews/{review}/reply', [Seller\ReviewController::class, 'reply'])->name('reviews.reply');

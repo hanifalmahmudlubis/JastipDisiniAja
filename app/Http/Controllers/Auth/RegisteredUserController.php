@@ -35,6 +35,7 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'account_type' => ['nullable', 'in:buyer,seller'],
         ], [
             'phone.regex' => 'Nomor HP harus nomor Indonesia, mis. 081234567890.',
         ]);
@@ -50,6 +51,13 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+
+        // Akun selalu dibuat sebagai pembeli. Yang ingin berjualan diarahkan ke formulir pengajuan;
+        // role penjual baru aktif setelah admin menyetujui (tidak ada jalan pintas).
+        if ($request->input('account_type') === 'seller') {
+            return redirect()->route('seller.apply')
+                ->with('status', 'Akunmu sudah dibuat. Lengkapi pengajuan penjual di bawah — admin akan meninjaunya sebelum tokomu aktif.');
+        }
 
         return redirect(route('dashboard', absolute: false));
     }

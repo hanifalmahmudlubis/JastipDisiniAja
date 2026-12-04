@@ -9,7 +9,7 @@
             @if ($conversations->isEmpty())
                 <x-empty-state icon="chat" title="Belum ada percakapan" description="Tanya penjual langsung dari halaman trip atau pesananmu." />
             @else
-                <ul class="space-y-2 stagger">
+                <ul class="space-y-2 ">
                     @foreach ($conversations as $conversation)
                         @php
                             $other = $conversation->users->firstWhere('id', '!=', auth()->id());
@@ -20,16 +20,16 @@
                         @endphp
                         <li>
                             <a href="{{ route('chat.show', $conversation) }}"
-                                class="flex items-center gap-3 rounded-2xl p-3 transition hover:-translate-y-0.5 {{ $active?->is($conversation) ? 'bg-gradient-to-r from-teal-700 to-cyan-700 text-white shadow-md' : 'bg-white ring-1 ring-stone-200 hover:shadow-md' }}">
+                                class="flex items-center gap-3 rounded-xl p-3 transition {{ $active?->is($conversation) ? 'bg-ocean-700 text-white ' : 'bg-white ring-1 ring-ink-200 hover:' }}">
                                 <span class="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br {{ \App\Support\Palette::gradient($name) }} font-bold text-white ring-2 ring-white/40">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-center justify-between gap-2">
                                         <span class="truncate font-semibold">{{ $name }}</span>
                                         @if ($conversation->type !== \App\Enums\ConversationType::BuyerSeller)
-                                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $conversation->type === \App\Enums\ConversationType::Dispute ? 'bg-red-100 text-red-800' : 'bg-violet-100 text-violet-800' }}">{{ $conversation->type->label() }}</span>
+                                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $conversation->type === \App\Enums\ConversationType::Dispute ? 'bg-bloom-100 text-bloom-800' : 'bg-bloom-100 text-bloom-800' }}">{{ $conversation->type->label() }}</span>
                                         @endif
                                     </span>
-                                    <span class="block truncate text-sm {{ $active?->is($conversation) ? 'text-white/85' : 'text-stone-600' }}">{{ $last?->body ?? ($last?->attachment_path ? 'Gambar' : 'Belum ada pesan') }}</span>
+                                    <span class="block truncate text-sm {{ $active?->is($conversation) ? 'text-white/85' : 'text-ink-600' }}">{{ $last?->body ?? ($last?->attachment_path ? 'Gambar' : 'Belum ada pesan') }}</span>
                                 </span>
                             </a>
                         </li>

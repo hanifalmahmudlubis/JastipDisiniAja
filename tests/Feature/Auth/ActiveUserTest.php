@@ -49,6 +49,6 @@ class ActiveUserTest extends TestCase
 
     public function test_active_user_passes_through(): void
     {
-        $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk();
+        $this->actingAs(User::factory()->create())->get('/dashboard')->assertRedirect('/orders');
     }
 }

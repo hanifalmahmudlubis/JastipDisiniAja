@@ -5,7 +5,36 @@
 
 ---
 
-> **Revisi 3 Des 2026 (arahan pemilik produk):** tampilan harus **modern, berwarna, dan penuh animasi** (geser/slide, muncul bertahap, melayang). Revisi ini **menggantikan** batasan "palet tenang" di §2.1 dan menambah §2.6 *Gerak & animasi*. Yang tetap: kontras teks ≥ 4.5:1 (WCAG AA), status tidak hanya ditandai warna, dan semua animasi dimatikan saat `prefers-reduced-motion: reduce`.
+> **REVISI BERLAKU — 4 Des 2026 "Tiket Jastip" (arahan pemilik produk):** desain dirombak total agar terasa
+> dibuat manusia, bersih, dan tidak ribet. Bagian ini **menggantikan** §2.1 (warna), §2.2 (huruf), §2.6 (animasi)
+> dan revisi 3 Des di bawah. Bagian lain (aksesibilitas, komponen, alur) tetap berlaku.
+>
+> **Tiga warna cerah saja** + netral (token di `tailwind.config.js`; test `test_views_only_use_the_three_color_palette`
+> menolak palet lain di view):
+>
+> | Skala | Merek | Peran |
+> |---|---|---|
+> | `ocean` (biru tiket) | `ocean-600` `#2D5BFF` | Aksi: tombol utama, link, menu aktif, kode kota tujuan |
+> | `sun` (kuning stiker) | `sun-400` `#FFCB1F` | Sorotan: hero beranda, stiker "Tutup dalam…", potongan tiket, tombol `accent` (teks `ink-900`) |
+> | `bloom` (merah muda) | `bloom-400` `#FF5C9A` | Perhatian: < 24 jam tutup, kuota hampir habis, notifikasi, tombol/status bahaya (`bloom-700`) |
+> | `ink` (netral tinta) | `ink-900` `#1D2140` | Teks, garis tepi, latar `ink-50` — bukan "warna" |
+>
+> **Huruf:** *Bricolage Grotesque* (`font-display`) untuk judul, kode kota, angka besar; *Figtree* (`font-sans`) untuk teks.
+>
+> **Elemen identitas (satu-satunya yang "berani"):** kartu jastip & hero detail berbentuk **boarding pass** — kode kota
+> ala bandara (`Palette::code()`: KNO, BDO, JOG, DPS, …), garis titik + pesawat, garis sobek, potongan tiket kuning.
+> Selebihnya tenang: kartu putih bergaris `ink-200`, tanpa bayangan (kecuali dropdown/toast/modal), tanpa gradasi,
+> radius kecil (`rounded-lg` kontrol, `rounded-xl`/`14px` kartu, `20px` blok besar).
+>
+> **Hindari (ciri desain "AI"):** label huruf kapital di atas judul, panah "→" di akhir link, gradasi dekoratif,
+> blob melayang, animasi muncul di setiap bagian, kartu identik dengan bayangan abu-abu, latar krem + aksen terakota.
+> Gerak hanya sebagai respon aksi pengguna (buka menu, konfirmasi).
+>
+> **Navigasi per role:** tamu (Beranda, Cari Jastip) · pembeli (+ Pesanan Saya, Chat, keranjang) · penjual (Toko Saya,
+> Pesanan Masuk, Jastip Saya, Chat; tombol **Buat Jastip Baru** selalu di atas menu) · admin (sidebar dikelompokkan:
+> Perlu ditangani / Data / Sistem, dengan badge antrean). Penjual & admin tidak melihat tombol pesan/keranjang.
+
+> **Revisi 3 Des 2026 (digantikan revisi 4 Des di atas):** tampilan harus **modern, berwarna, dan penuh animasi** (geser/slide, muncul bertahap, melayang). Revisi ini **menggantikan** batasan "palet tenang" di §2.1 dan menambah §2.6 *Gerak & animasi*. Yang tetap: kontras teks ≥ 4.5:1 (WCAG AA), status tidak hanya ditandai warna, dan semua animasi dimatikan saat `prefers-reduced-motion: reduce`.
 
 ## 1. Prinsip desain
 

@@ -10,5 +10,5 @@
         @if ($type !== 'password' && $type !== 'file') value="{{ old($key, $value) }}" @endif
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
         @if ($error) aria-invalid="true" @endif
-        {{ $attributes->except('wrapper-class')->merge(['class' => 'block h-11 w-full rounded-lg border-stone-200 bg-white text-sm md:text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:ring-teal-700 '.($error ? 'border-red-700' : '')]) }} />
+        {{ $attributes->except('wrapper-class')->merge(['class' => 'block h-11 w-full rounded-lg border-ink-200 bg-white text-sm md:text-base text-ink-900 placeholder:text-ink-400 focus:border-ocean-700 focus:ring-ocean-700 '.($error ? 'border-bloom-700' : '')]) }} />
 </x-field>

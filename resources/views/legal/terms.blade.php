@@ -1,9 +1,9 @@
 <x-app-layout title="Syarat & Ketentuan">
-    <article class="mx-auto max-w-3xl space-y-6 rounded-3xl bg-white p-6 text-sm leading-relaxed text-stone-800 shadow-sm ring-1 ring-stone-200 md:p-10 md:text-base">
+    <article class="mx-auto max-w-3xl space-y-6 rounded-[20px] bg-white p-6 text-sm leading-relaxed text-ink-800 border border-ink-200 md:p-10 md:text-base">
         <header>
-            <p class="text-sm font-semibold text-teal-700">Berlaku sejak 4 Desember 2026</p>
+            <p class="text-sm font-semibold text-ocean-700">Berlaku sejak 4 Desember 2026</p>
             <h1 class="mt-1 text-2xl font-extrabold md:text-3xl">Syarat &amp; Ketentuan JastipKu</h1>
-            <p class="mt-2 text-stone-600">Dengan mendaftar atau memakai JastipKu, kamu setuju dengan ketentuan berikut.</p>
+            <p class="mt-2 text-ink-600">Dengan mendaftar atau memakai JastipKu, kamu setuju dengan ketentuan berikut.</p>
         </header>
 
         <section class="space-y-2">
@@ -50,7 +50,7 @@
 
         <section class="space-y-2">
             <h2 class="text-lg font-bold">7. Batasan tanggung jawab</h2>
-            <p>JastipKu menyediakan platform dan berupaya menengahi sengketa, tetapi transaksi terjadi antara pembeli dan penjual. Lihat juga <a href="{{ route('legal.privacy') }}" class="font-semibold text-teal-700 underline">Kebijakan Privasi</a>.</p>
+            <p>JastipKu menyediakan platform dan berupaya menengahi sengketa, tetapi transaksi terjadi antara pembeli dan penjual. Lihat juga <a href="{{ route('legal.privacy') }}" class="font-semibold text-ocean-700 underline">Kebijakan Privasi</a>.</p>
         </section>
     </article>
 </x-app-layout>

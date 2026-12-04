@@ -115,6 +115,8 @@ class ReviewTest extends TestCase
         $order = Order::factory()->for($buyer, 'buyer')->status(OrderStatus::Delivered)->create(['delivered_at' => now()]);
         $this->actingAs($buyer)->post("/orders/{$order->id}/review", ['rating' => 5, 'comment' => 'Mantap sekali', 'is_anonymous' => '1']);
 
+        // Dilihat orang lain (tamu): nama asli tidak muncul di mana pun.
+        auth()->logout();
         $this->get("/sellers/{$order->seller_id}")->assertOk()->assertSee('H***h')->assertDontSee('Hanifah')->assertSee('Mantap sekali');
     }
 

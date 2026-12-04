@@ -51,6 +51,12 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    /** Pembeli = satu-satunya role yang boleh memesan jastip (revisi 4 Des 2026). */
+    public function isBuyer(): bool
+    {
+        return $this->role === UserRole::Buyer;
+    }
+
     /** Penjual = role seller DAN profil sudah disetujui admin. */
     public function isSeller(): bool
     {
@@ -108,26 +114,6 @@ class User extends Authenticatable
     public function cartItems(): HasMany
     {
         return $this->hasMany(CartItem::class);
-    }
-
-    public function following(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class, 'follows', 'follower_id', 'seller_id');
-    }
-
-    public function followers(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class, 'follows', 'seller_id', 'follower_id');
-    }
-
-    public function subscribedCities(): BelongsToMany
-    {
-        return $this->belongsToMany(City::class, 'city_subscriptions');
-    }
-
-    public function bookmarkedTrips(): BelongsToMany
-    {
-        return $this->belongsToMany(Trip::class, 'bookmarks')->withPivot('closing_reminded_at');
     }
 
     public function blockedUsers(): BelongsToMany

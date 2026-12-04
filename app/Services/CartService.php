@@ -117,6 +117,9 @@ class CartService
 
     private function assertCanBuy(User $buyer, Product $product): void
     {
+        if (! $buyer->isBuyer()) {
+            throw new DomainRuleException('Akun penjual atau admin tidak bisa memesan jastip. Gunakan akun pembeli.');
+        }
         if ($product->trip->seller_id === $buyer->id) {
             throw new DomainRuleException('Kamu tidak bisa menitip barang di trip milikmu sendiri.');
         }

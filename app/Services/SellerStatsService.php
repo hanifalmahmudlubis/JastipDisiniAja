@@ -8,14 +8,11 @@ use App\Enums\TripStatus;
 use App\Models\Conversation;
 use App\Models\Dispute;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\SellerProfile;
 use App\Models\Trip;
-use App\Support\WeeklyBuckets;
-use Illuminate\Support\Collection;
 
 /**
- * Statistik penjual (desain §6) dan badge "Jastiper Terpercaya" (PRD §5.10).
+ * Angka profil penjual (order selesai, sengketa, waktu respons) dan badge "Jastiper Terpercaya" (PRD §5.10).
  */
 class SellerStatsService
 {
@@ -31,51 +28,6 @@ class SellerStatsService
         OrderStatus::Shipped, OrderStatus::Delivered, OrderStatus::Completed, OrderStatus::Disputed,
         OrderStatus::RefundRequested, OrderStatus::Refunded,
     ];
-
-    public function dashboard(int $sellerId, int $weeks = 8): array
-    {
-        $orders = Order::query()->where('seller_id', $sellerId)->whereIn('status', self::COUNTED)
-            ->where('created_at', '>=', WeeklyBuckets::start($weeks)->utc())
-            ->get(['created_at', 'grand_total', 'fee_total', 'status']);
-        $earning = $orders->reject(fn ($o) => $o->status === OrderStatus::Refunded);
-
-        return [
-            'ordersWeekly' => WeeklyBuckets::sum($orders->map(fn ($o) => [$o->created_at, 1]), $weeks),
-            'feeWeekly' => WeeklyBuckets::sum($earning->map(fn ($o) => [$o->created_at, $o->fee_total]), $weeks),
-            'totals' => [
-                'orders' => $orders->count(),
-                'gross' => (int) $earning->sum('grand_total'),
-                'fee' => (int) $earning->sum('fee_total'),
-            ],
-            'topProducts' => $this->topProducts($sellerId),
-            'completionRate' => $this->completionRate($sellerId),
-            'responseMinutes' => $this->medianResponseMinutes($sellerId),
-        ];
-    }
-
-    /** @return Collection<int, object{name: string, qty: int, orders: int}> */
-    public function topProducts(int $sellerId, int $limit = 5): Collection
-    {
-        return OrderItem::query()
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->where('orders.seller_id', $sellerId)
-            ->whereIn('orders.status', array_map(fn ($s) => $s->value, self::COUNTED))
-            ->where('order_items.status', 'active')
-            ->groupBy('order_items.product_name_snapshot')
-            ->selectRaw('order_items.product_name_snapshot as name, SUM(order_items.qty) as qty, COUNT(DISTINCT orders.id) as orders')
-            ->orderByDesc('qty')->limit($limit)->get();
-    }
-
-    /** Selesai dibanding semua pesanan yang sudah berakhir (selesai, direfund, sengketa). Null bila belum ada. */
-    public function completionRate(int $sellerId): ?float
-    {
-        $ended = Order::query()->where('seller_id', $sellerId)
-            ->whereIn('status', [OrderStatus::Completed, OrderStatus::Refunded, OrderStatus::Disputed])
-            ->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
-        $all = (int) $ended->sum();
-
-        return $all ? round(((int) ($ended[OrderStatus::Completed->value] ?? 0)) / $all, 3) : null;
-    }
 
     /**
      * Median menit dari pesan pertama pembeli sampai balasan pertama penjual per percakapan

@@ -8,30 +8,30 @@
 @endphp
 
 @if ($order->status === S::PriceAdjustment && $adjustment)
-    <section class="overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-amber-700/20 animate-fade-up">
-        <div class="bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-3 font-bold text-stone-900">Ada penyesuaian harga</div>
+    <section class="overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-sun-700/20 ">
+        <div class="bg-sun-400 px-5 py-3 font-bold text-ink-900">Ada penyesuaian harga</div>
         <div class="space-y-4 p-5">
             <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
-                    <thead class="text-left text-xs text-stone-600"><tr><th class="py-1">Barang</th><th>Estimasi</th><th>Aktual</th><th>Selisih</th></tr></thead>
-                    <tbody class="divide-y divide-stone-100">
+                    <thead class="text-left text-xs text-ink-600"><tr><th class="py-1">Barang</th><th>Estimasi</th><th>Aktual</th><th>Selisih</th></tr></thead>
+                    <tbody class="divide-y divide-ink-100">
                         @foreach ($order->items as $item)
                             @php($diff = ((int) $item->actual_price - $item->estimated_price) * $item->qty)
                             <tr class="{{ $item->status === \App\Enums\ItemStatus::Rejected ? 'opacity-50 line-through' : '' }}">
                                 <td class="py-2">{{ $item->product_name_snapshot }} × {{ $item->qty }}</td>
                                 <td><x-price :amount="$item->estimated_price" class="font-normal" /></td>
                                 <td><x-price :amount="(int) $item->actual_price" class="font-normal" /></td>
-                                <td class="{{ $diff > 0 ? 'text-rose-700' : 'text-green-700' }}"><x-price :amount="$diff" /></td>
+                                <td class="{{ $diff > 0 ? 'text-bloom-700' : 'text-ocean-700' }}"><x-price :amount="$diff" /></td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
             @if ($order->shipping_cost) <p class="text-sm">Ongkir: <x-price :amount="$order->shipping_cost" /></p> @endif
-            <p class="text-base">Tagihan tambahan: <x-price :amount="$adjustment->amount" class="text-xl text-amber-800" /></p>
+            <p class="text-base">Tagihan tambahan: <x-price :amount="$adjustment->amount" class="text-xl text-sun-800" /></p>
 
             @if ($adjustment->proof_path)
-                <p class="rounded-xl bg-sky-50 p-3 text-sm text-sky-800">Bukti transfer tagihan tambahan terkirim. Menunggu verifikasi penjual.</p>
+                <p class="rounded-xl bg-ocean-50 p-3 text-sm text-ocean-800">Bukti transfer tagihan tambahan terkirim. Menunggu verifikasi penjual.</p>
             @else
                 <form method="POST" action="{{ route('orders.adjustment.pay', $order) }}" enctype="multipart/form-data" class="space-y-3">
                     @csrf
@@ -39,17 +39,17 @@
                     <x-button>Setujui & bayar selisih</x-button>
                 </form>
                 @php($risen = $order->items->filter(fn ($i) => $i->status === \App\Enums\ItemStatus::Active && $i->actual_price > $i->estimated_price))
-                <div class="flex flex-wrap gap-2 border-t border-dashed border-stone-200 pt-3">
+                <div class="flex flex-wrap gap-2 border-t border-dashed border-ink-200 pt-3">
                     @if ($risen->isNotEmpty())
                         <x-button type="button" variant="secondary" x-data x-on:click="$dispatch('open-modal', 'tolak-item')">Tolak barang tertentu</x-button>
                     @endif
-                    <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'tolak-semua')">Tolak semua & minta refund</x-button>
+                    <x-button type="button" variant="ghost" class="text-bloom-700" x-data x-on:click="$dispatch('open-modal', 'tolak-semua')">Tolak semua & minta refund</x-button>
                 </div>
                 <x-confirm-modal name="tolak-item" title="Tolak barang yang naik harga" danger confirm-label="Tolak barang terpilih" :action="route('orders.adjustment.reject-items', $order)">
                     Dana barang yang ditolak akan dikembalikan penjual.
                     <x-slot:fields>
                         @foreach ($risen as $item)
-                            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="item_ids[]" value="{{ $item->id }}" class="rounded text-red-700 focus:ring-red-700"> {{ $item->product_name_snapshot }}</label>
+                            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="item_ids[]" value="{{ $item->id }}" class="rounded text-bloom-700 focus:ring-bloom-700"> {{ $item->product_name_snapshot }}</label>
                         @endforeach
                     </x-slot:fields>
                 </x-confirm-modal>
@@ -60,62 +60,62 @@
         </div>
     </section>
 @elseif ($order->status === S::Purchased)
-    <section class="flex items-start gap-4 rounded-2xl bg-gradient-to-r from-sky-50 to-violet-50 p-5 ring-1 ring-sky-700/20 animate-fade-up">
-        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-700 text-white animate-float [animation-duration:5s]"><x-icon name="shopping-bag" /></span>
+    <section class="flex items-start gap-4 rounded-xl bg-ocean-50 p-5 ring-1 ring-ocean-700/20 ">
+        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-ocean-700 text-white [animation-duration:5s]"><x-icon name="shopping-bag" /></span>
         <div>
             <h2 class="font-bold">Barang sudah dibeli</h2>
-            <p class="text-sm text-stone-600">Penjual sedang menyiapkan {{ $order->fulfillment_method === \App\Enums\FulfillmentMethod::Pickup ? 'pesanan untuk diambil' : 'pengiriman' }}.</p>
+            <p class="text-sm text-ink-600">Penjual sedang menyiapkan {{ $order->fulfillment_method === \App\Enums\FulfillmentMethod::Pickup ? 'pesanan untuk diambil' : 'pengiriman' }}.</p>
             @if ($refund && $refund->status === PS::Accepted && $refund->proof_path)
-                <p class="mt-1 text-sm text-green-700">Selisih <x-price :amount="$refund->amount" /> sudah dikembalikan penjual.</p>
+                <p class="mt-1 text-sm text-ocean-700">Selisih <x-price :amount="$refund->amount" /> sudah dikembalikan penjual.</p>
             @endif
         </div>
     </section>
 @elseif ($order->status === S::ReadyForPickup && $pickupCode)
-    <section class="overflow-hidden rounded-2xl bg-gradient-to-br from-violet-700 to-fuchsia-700 p-5 text-white shadow-xl animate-fade-up">
+    <section class="overflow-hidden rounded-xl bg-bloom-700 p-5 text-white">
         <h2 class="font-bold">Pesanan siap diambil</h2>
         <p class="text-sm text-white/90">{{ $order->pickupPoint?->name }}, {{ $order->pickupPoint?->address }} · {{ $order->shipment?->pickup_schedule }} <x-map-link :point="$order->pickupPoint" class="text-white" /></p>
-        <x-pickup-code :code="$pickupCode" class="mt-4 text-stone-900" />
+        <x-pickup-code :code="$pickupCode" class="mt-4 text-ink-900" />
     </section>
 @elseif ($order->status === S::Shipped)
-    <section class="space-y-3 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-sky-700/20 animate-fade-up">
+    <section class="space-y-3 rounded-xl bg-white p-5 shadow-lg ring-1 ring-ocean-700/20 ">
         <h2 class="font-bold">Pesanan dalam pengiriman</h2>
         <p class="text-sm">Kurir <span class="font-semibold">{{ $order->shipment?->courier }}</span> · resi <span class="font-mono font-semibold">{{ $order->shipment?->tracking_no }}</span></p>
         @if ($url = \App\Services\Shipping\ManualShippingProvider::trackingUrl($order->shipment?->courier, $order->shipment?->tracking_no))
-            <a href="{{ $url }}" target="_blank" rel="noopener" class="inline-block text-sm font-semibold text-sky-700 underline">Lacak di situs kurir</a>
+            <a href="{{ $url }}" target="_blank" rel="noopener" class="inline-block text-sm font-semibold text-ocean-700 underline">Lacak di situs kurir</a>
         @endif
         <div class="flex flex-wrap gap-2">
             <form method="POST" action="{{ route('orders.received', $order) }}">@csrf <x-button>Pesanan diterima</x-button></form>
-            <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'komplain')">Ada masalah</x-button>
+            <x-button type="button" variant="ghost" class="text-bloom-700" x-data x-on:click="$dispatch('open-modal', 'komplain')">Ada masalah</x-button>
         </div>
     </section>
 @elseif ($order->status === S::Delivered)
-    <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-rose-50 p-5 ring-1 ring-amber-700/20 animate-fade-up">
+    <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sun-50 p-5 ring-1 ring-sun-700/20 ">
         <div>
             <h2 class="font-bold">Barang sudah sampai 🎉</h2>
-            <p class="text-sm text-stone-600">Bagaimana pengalamanmu? Ulasanmu membantu pembeli lain.</p>
+            <p class="text-sm text-ink-600">Bagaimana pengalamanmu? Ulasanmu membantu pembeli lain.</p>
         </div>
         <div class="flex gap-2">
             @if (! $order->review && Route::has('orders.review.create'))
                 <x-button :href="route('orders.review.create', $order)" variant="accent">Beri ulasan</x-button>
             @endif
-            <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'komplain')">Komplain</x-button>
+            <x-button type="button" variant="ghost" class="text-bloom-700" x-data x-on:click="$dispatch('open-modal', 'komplain')">Komplain</x-button>
         </div>
     </section>
 @elseif ($order->status === S::RefundRequested)
-    <section class="space-y-3 rounded-2xl bg-white p-5 shadow-lg ring-1 ring-amber-700/20 animate-fade-up">
+    <section class="space-y-3 rounded-xl bg-white p-5 shadow-lg ring-1 ring-sun-700/20 ">
         <h2 class="font-bold">Proses refund</h2>
         @if ($refund && $refund->proof_path && $refund->status === PS::Waiting)
             <p class="text-sm">Penjual sudah mentransfer balik <x-price :amount="$refund->amount" />. Cek rekeningmu.</p>
-            <a href="{{ route('files.payment-proof', $refund) }}" target="_blank" rel="noopener" class="text-sm font-semibold text-sky-700 underline">Lihat bukti refund</a>
+            <a href="{{ route('files.payment-proof', $refund) }}" target="_blank" rel="noopener" class="text-sm font-semibold text-ocean-700 underline">Lihat bukti refund</a>
             <div class="flex flex-wrap gap-2">
                 <form method="POST" action="{{ route('orders.refund.confirm', $order) }}">@csrf <x-button>Dana sudah diterima</x-button></form>
-                <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'refund-belum')">Belum diterima</x-button>
+                <x-button type="button" variant="ghost" class="text-bloom-700" x-data x-on:click="$dispatch('open-modal', 'refund-belum')">Belum diterima</x-button>
             </div>
             <x-confirm-modal name="refund-belum" title="Dana refund belum masuk?" danger confirm-label="Buka sengketa" :action="route('orders.refund.dispute', $order)" reason-label="Jelaskan (mis. sudah dicek mutasi tanggal berapa)">
                 Admin akan menengahi lewat chat sengketa.
             </x-confirm-modal>
         @else
-            <p class="text-sm text-stone-600">Menunggu penjual mengembalikan dana dan mengunggah bukti.</p>
+            <p class="text-sm text-ink-600">Menunggu penjual mengembalikan dana dan mengunggah bukti.</p>
         @endif
     </section>
 @endif

@@ -4,7 +4,7 @@
         @include('admin.master._tabs')
     </header>
 
-    <form method="POST" action="{{ route('admin.master.banned-words.store') }}" class="flex flex-wrap items-end gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
+    <form method="POST" action="{{ route('admin.master.banned-words.store') }}" class="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 border border-ink-200">
         @csrf
         <x-input name="word" label="Kata/frasa terlarang" required hint="Produk yang nama/deskripsinya memuat kata ini ditahan untuk ditinjau admin." wrapper-class="min-w-0 flex-1" />
         <x-button>Tambah</x-button>
@@ -13,13 +13,13 @@
     @if ($words->isEmpty())
         <x-empty-state icon="shield-check" title="Belum ada kata terlarang" />
     @else
-        <ul class="stagger flex flex-wrap gap-2">
+        <ul class="flex flex-wrap gap-2">
             @foreach ($words as $word)
-                <li class="inline-flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1 text-sm font-semibold shadow-sm ring-1 ring-stone-200">
+                <li class="inline-flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1 text-sm font-semibold border border-ink-200">
                     {{ $word->word }}
                     <form method="POST" action="{{ route('admin.master.banned-words.destroy', $word) }}">
                         @csrf @method('DELETE')
-                        <button class="grid size-7 place-items-center rounded-full text-stone-600 hover:bg-red-50 hover:text-red-700"><x-icon name="x-mark" class="size-4" label="Hapus {{ $word->word }}" /></button>
+                        <button class="grid size-7 place-items-center rounded-full text-ink-600 hover:bg-bloom-50 hover:text-bloom-700"><x-icon name="x-mark" class="size-4" label="Hapus {{ $word->word }}" /></button>
                     </form>
                 </li>
             @endforeach

@@ -19,6 +19,7 @@ class SellerApplicationController extends Controller
         if ($user->isSeller()) {
             return redirect()->route('seller.dashboard');
         }
+        abort_if($user->isAdmin(), 403, 'Akun admin tidak bisa mengajukan diri sebagai penjual.');
 
         abort_unless(Setting::bool('seller_registration_enabled', true), 403, 'Pendaftaran penjual sedang ditutup.');
 

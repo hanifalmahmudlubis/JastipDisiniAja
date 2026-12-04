@@ -1,6 +1,6 @@
 <header>
     <h2 class="text-lg font-semibold">Ganti password</h2>
-    <p class="mt-1 text-sm text-stone-600">Pakai password panjang yang tidak kamu pakai di tempat lain.</p>
+    <p class="mt-1 text-sm text-ink-600">Pakai password panjang yang tidak kamu pakai di tempat lain.</p>
 </header>
 
 <form method="post" action="{{ route('password.update') }}" class="mt-5 space-y-4" novalidate>
@@ -17,7 +17,7 @@
     <div class="flex items-center gap-4">
         <x-button>Simpan password</x-button>
         @if (session('status') === 'password-updated')
-            <p x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)" class="text-sm font-medium text-green-700">Password diganti.</p>
+            <p x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)" class="text-sm font-medium text-ocean-700">Password diganti.</p>
         @endif
     </div>
 </form>

@@ -1,9 +1,9 @@
 <x-guest-layout title="Lupa password">
     <h1 class="text-xl font-bold">Lupa password</h1>
-    <p class="mt-1 text-sm text-stone-600">Masukkan email akunmu, kami kirim link untuk membuat password baru.</p>
+    <p class="mt-1 text-sm text-ink-600">Masukkan email akunmu, kami kirim link untuk membuat password baru.</p>
 
     @if (session('status'))
-        <p class="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700">{{ session('status') }}</p>
+        <p class="mt-3 rounded-lg bg-ocean-50 p-3 text-sm text-ocean-700">{{ session('status') }}</p>
     @endif
 
     <form method="POST" action="{{ route('password.email') }}" class="mt-5 space-y-4" novalidate>

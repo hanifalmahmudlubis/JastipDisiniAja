@@ -1,10 +1,10 @@
 <x-layouts.admin title="Users">
     <header>
         <h1 class="text-xl font-bold md:text-2xl">Users</h1>
-        <p class="text-sm text-stone-600">{{ number_format($users->total(), 0, ',', '.') }} akun ditemukan.</p>
+        <p class="text-sm text-ink-600">{{ number_format($users->total(), 0, ',', '.') }} akun ditemukan.</p>
     </header>
 
-    <form method="GET" class="grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 md:grid-cols-[1fr_180px_180px_auto] md:items-end">
+    <form method="GET" class="grid gap-3 rounded-xl bg-white p-4 border border-ink-200 md:grid-cols-[1fr_180px_180px_auto] md:items-end">
         <x-input name="q" label="Cari nama / email" :value="$filters['q'] ?? ''" placeholder="mis. hanif@" />
         <x-select name="role" label="Role" placeholder="Semua role" :value="$filters['role'] ?? ''"
             :options="collect(\App\Enums\UserRole::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" />
@@ -16,9 +16,9 @@
     @if ($users->isEmpty())
         <x-empty-state icon="users" title="Tidak ada user" description="Coba ubah kata kunci atau filter." />
     @else
-        <div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-stone-200">
+        <div class="overflow-x-auto rounded-xl bg-white border border-ink-200">
             <table class="min-w-full text-sm">
-                <thead class="border-b border-stone-200 text-left text-xs text-stone-600">
+                <thead class="border-b border-ink-200 text-left text-xs text-ink-600">
                     <tr>
                         <th class="px-4 py-3 font-semibold">Nama</th>
                         <th class="px-4 py-3 font-semibold">Role</th>
@@ -27,14 +27,14 @@
                         <th class="px-4 py-3"><span class="sr-only">Aksi</span></th>
                     </tr>
                 </thead>
-                <tbody class="stagger divide-y divide-stone-100">
+                <tbody class="divide-y divide-ink-100">
                     @foreach ($users as $user)
-                        <tr class="transition-colors hover:bg-teal-50/40">
+                        <tr class="transition-colors hover:bg-ocean-50/40">
                             <td class="px-4 py-3">
                                 <span class="font-medium">{{ $user->name }}</span>
-                                <span class="block text-xs text-stone-600">{{ $user->email }}</span>
+                                <span class="block text-xs text-ink-600">{{ $user->email }}</span>
                                 @if ($user->sellerProfile)
-                                    <span class="block text-xs text-violet-700">Toko: {{ $user->sellerProfile->shop_name }}</span>
+                                    <span class="block text-xs text-bloom-700">Toko: {{ $user->sellerProfile->shop_name }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3">{{ $user->role->label() }}</td>

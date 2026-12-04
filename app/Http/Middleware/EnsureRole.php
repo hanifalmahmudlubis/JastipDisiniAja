@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Pemakaian: ->middleware('role:seller') atau 'role:admin'.
- * `seller` hanya lolos bila profil penjual sudah disetujui admin.
+ * `seller` hanya lolos bila profil penjual sudah disetujui admin; `buyer` hanya untuk role pembeli
+ * (penjual & admin tidak memesan jastip). Beberapa role: 'role:buyer,seller'.
  */
 class EnsureRole
 {
@@ -26,7 +27,7 @@ class EnsureRole
             $allowed = match (UserRole::tryFrom($role)) {
                 UserRole::Admin => $user->isAdmin(),
                 UserRole::Seller => $user->isSeller(),
-                UserRole::Buyer => true,
+                UserRole::Buyer => $user->isBuyer(),
                 null => false,
             };
 

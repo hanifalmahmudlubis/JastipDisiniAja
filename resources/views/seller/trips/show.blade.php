@@ -1,6 +1,6 @@
 @php($status = $trip->status)
 <x-layouts.seller :title="$trip->title">
-    <a href="{{ route('seller.trips.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-teal-700">
+    <a href="{{ route('seller.trips.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-ocean-700">
         <x-icon name="arrow-left" class="size-4" /> Semua trip
     </a>
 
@@ -9,12 +9,12 @@
             <h1 class="text-xl font-bold md:text-2xl">{{ $trip->title }}</h1>
             <x-status-badge :status="$status" />
         </div>
-        <p class="text-sm text-stone-600">
+        <p class="text-sm text-ink-600">
             {{ $trip->originCity->name }} → {{ $trip->destinationCity->name }} ·
             berangkat {{ \App\Support\Format::date($trip->depart_date) }}, tutup order {{ \App\Support\Format::datetime($trip->close_order_at) }}
         </p>
         @if ($status === \App\Enums\TripStatus::Cancelled)
-            <p class="text-sm text-red-700">Dibatalkan: {{ $trip->cancel_reason }}</p>
+            <p class="text-sm text-bloom-700">Dibatalkan: {{ $trip->cancel_reason }}</p>
         @endif
     </header>
 
@@ -39,10 +39,10 @@
             <x-button type="button" variant="ghost" x-data x-on:click="$dispatch('open-modal', 'buka-lagi')">Buka order lagi</x-button>
         @endif
         @if (in_array($status, [\App\Enums\TripStatus::Draft, \App\Enums\TripStatus::Open, \App\Enums\TripStatus::Closed], true))
-            <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'batal-trip')">Batalkan trip</x-button>
+            <x-button type="button" variant="ghost" class="text-bloom-700" x-data x-on:click="$dispatch('open-modal', 'batal-trip')">Batalkan trip</x-button>
         @endif
         @if (! $hasOrders && $status === \App\Enums\TripStatus::Draft)
-            <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'hapus-trip')">Hapus</x-button>
+            <x-button type="button" variant="ghost" class="text-bloom-700" x-data x-on:click="$dispatch('open-modal', 'hapus-trip')">Hapus</x-button>
         @endif
     </div>
 
@@ -56,19 +56,19 @@
         @if ($trip->products->isEmpty())
             <x-empty-state icon="shopping-bag" title="Belum ada produk" description="Trip butuh minimal satu produk sebelum dipublikasikan." />
         @else
-            <ul class="divide-y divide-stone-100 rounded-xl bg-white shadow-sm ring-1 ring-stone-200">
+            <ul class="divide-y divide-ink-100 rounded-xl bg-white border border-ink-200">
                 @foreach ($trip->products as $product)
                     <li class="flex items-center gap-3 p-3">
                         @if ($image = $product->images->first())
                             <img src="{{ Storage::disk('public')->url($image->path) }}" alt="{{ $product->name }}" class="size-14 rounded-lg object-cover">
                         @else
-                            <span class="grid size-14 place-items-center rounded-lg bg-stone-100 text-stone-600"><x-icon name="shopping-bag" class="size-6" /></span>
+                            <span class="grid size-14 place-items-center rounded-lg bg-ink-100 text-ink-600"><x-icon name="shopping-bag" class="size-6" /></span>
                         @endif
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-medium">{{ $product->name }}</p>
-                            <p class="text-sm text-stone-600"><x-price :amount="$product->estimated_price" class="font-semibold" /> + fee <x-price :amount="$product->jastip_fee" class="font-semibold" /> · sisa {{ $product->remainingQuota() }}/{{ $product->quota }}</p>
+                            <p class="text-sm text-ink-600"><x-price :amount="$product->estimated_price" class="font-semibold" /> + fee <x-price :amount="$product->jastip_fee" class="font-semibold" /> · sisa {{ $product->remainingQuota() }}/{{ $product->quota }}</p>
                             @if ($product->held_reason && $product->status === \App\Enums\ProductStatus::Held)
-                                <p class="text-xs text-amber-700">{{ $product->held_reason }}</p>
+                                <p class="text-xs text-sun-700">{{ $product->held_reason }}</p>
                             @endif
                         </div>
                         <x-status-badge :status="$product->status" />

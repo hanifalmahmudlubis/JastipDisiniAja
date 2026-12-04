@@ -32,6 +32,9 @@ class CheckoutService
 
     public function checkout(User $buyer, Trip $trip, FulfillmentMethod $method, ?PickupPoint $point, ?Address $address, ?string $note): Order
     {
+        if (! $buyer->isBuyer()) {
+            throw new DomainRuleException('Akun penjual atau admin tidak bisa memesan jastip. Gunakan akun pembeli.');
+        }
         if ($buyer->id === $trip->seller_id) {
             throw new DomainRuleException('Kamu tidak bisa memesan dari trip milikmu sendiri.');
         }

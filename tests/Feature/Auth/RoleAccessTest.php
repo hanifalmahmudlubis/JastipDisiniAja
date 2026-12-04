@@ -23,7 +23,7 @@ class RoleAccessTest extends TestCase
     {
         $seller = User::factory()->seller()->create();
 
-        $this->actingAs($seller)->get('/seller')->assertOk()->assertSee('Dashboard Penjual');
+        $this->actingAs($seller)->get('/seller')->assertOk()->assertSee('Perlu tindakan sekarang');
         $this->actingAs($seller)->get('/admin')->assertForbidden();
     }
 

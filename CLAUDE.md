@@ -39,11 +39,14 @@ php artisan test
 - **Transisi status order hanya lewat satu tempat** (`OrderStatusService` / method model), sesuai state machine di PRD §4. Setiap transisi menulis `order_status_histories`.
 - Otorisasi lewat **Policy** (`OrderPolicy`, `TripPolicy`, `ProductPolicy`, `ConversationPolicy`, `ReviewPolicy`). Jangan cek role manual di controller.
 - Role disimpan di kolom `users.role` (`buyer`/`seller`/`admin`) + middleware `role:`. Jangan menambah package permission tanpa alasan kuat.
+- **Hanya pembeli yang memesan** (keranjang, checkout, pesanan, ulasan, alamat): route `role:buyer` + cek `isBuyer()` di service. Penjual & admin tidak bisa memesan.
+- Akun penjual **selalu** lewat pengajuan + ACC admin (`SellerApplicationService::approve`). Jangan membuat jalan pintas mengubah role ke `seller`.
 - Uang = **integer rupiah**. Tidak pernah float.
 - Waktu disimpan UTC, ditampilkan `Asia/Jakarta`.
 - Status & enum memakai **PHP backed enum** (`app/Enums`), bukan string tersebar.
 - Nama tabel/kolom bahasa Inggris snake_case; teks UI bahasa Indonesia (file `lang/id`).
-- UI wajib memakai Blade component di `resources/views/components` dan token di `DESIGN.md`. Jangan membuat warna/gaya baru di luar token.
+- UI wajib memakai Blade component di `resources/views/components` dan token di `DESIGN.md`. Warna **hanya** `ocean`, `sun`, `bloom` + netral `ink` (revisi "Tiket Jastip" 4 Des 2026); jangan memakai palet Tailwind lain, gradasi dekoratif, atau animasi hias.
+- Fitur yang sengaja dihapus (jangan dibangun lagi tanpa diminta): request barang custom, rating penjual ke pembeli, halaman statistik penjual, bookmark/ikuti penjual/langganan kota, 2FA admin.
 
 ## Integrasi API (payment & shipping)
 - Kode aplikasi hanya boleh memanggil interface `App\Contracts\PaymentGateway` dan `App\Contracts\ShippingProvider`. **Jangan** memanggil SDK Midtrans/Xendit/RajaOngkir/Biteship langsung dari controller/service lain.

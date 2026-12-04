@@ -2,7 +2,7 @@
     <h1 class="text-xl font-bold md:text-2xl">{{ $address->exists ? 'Ubah alamat' : 'Tambah alamat' }}</h1>
 
     <form method="POST" action="{{ $address->exists ? route('addresses.update', $address) : route('addresses.store') }}"
-        class="mt-4 max-w-xl space-y-4 rounded-2xl bg-white/90 p-5 shadow-sm ring-1 ring-stone-200 backdrop-blur" novalidate
+        class="mt-4 max-w-xl space-y-4 rounded-xl bg-white/90 p-5 border border-ink-200 " novalidate
         x-data="{ provinces: @js($cities->mapWithKeys(fn ($c) => [$c->id => $c->province_name])) }">
         @csrf
         @if ($address->exists) @method('PUT') @endif

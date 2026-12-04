@@ -31,7 +31,7 @@ class CatalogComponentsTest extends TestCase
         $this->assertStringContainsString('Medan', $html);
         $this->assertStringContainsString('Bandung', $html);
         $this->assertStringContainsString(route('trips.show', $trip), $html);
-        $this->assertStringContainsString('hover:-translate-y-1', $html);
+        $this->assertStringNotContainsString('hover:-translate-y', $html); // UI tenang: tanpa efek melompat
     }
 
     public function test_product_card_shows_sold_out(): void
@@ -103,7 +103,7 @@ class CatalogComponentsTest extends TestCase
         $card = Trip::query()->whereKey($trip->id)->withCardData()->sole();
         $html = Blade::render('<x-trip-card :trip="$trip" />', ['trip' => $card]);
 
-        $this->assertStringContainsString('sisa 3 slot', $html);
+        $this->assertStringContainsString('Sisa 3 slot', $html);
     }
 
     public function test_mobile_filter_drawer_is_an_accessible_dialog(): void

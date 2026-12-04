@@ -1,7 +1,7 @@
 <x-app-layout title="Kebijakan Privasi">
-    <article class="mx-auto max-w-3xl space-y-6 rounded-3xl bg-white p-6 text-sm leading-relaxed text-stone-800 shadow-sm ring-1 ring-stone-200 md:p-10 md:text-base">
+    <article class="mx-auto max-w-3xl space-y-6 rounded-[20px] bg-white p-6 text-sm leading-relaxed text-ink-800 border border-ink-200 md:p-10 md:text-base">
         <header>
-            <p class="text-sm font-semibold text-teal-700">Berlaku sejak 4 Desember 2026 · mengacu pada UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</p>
+            <p class="text-sm font-semibold text-ocean-700">Berlaku sejak 4 Desember 2026 · mengacu pada UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</p>
             <h1 class="mt-1 text-2xl font-extrabold md:text-3xl">Kebijakan Privasi</h1>
         </header>
 
@@ -39,6 +39,6 @@
             <p>Kami memakai koneksi terenkripsi, password yang di-hash, kode ambil yang disimpan sebagai hash, audit log aksi admin, dan pembatasan percobaan login.</p>
         </section>
 
-        <p>Lihat juga <a href="{{ route('legal.terms') }}" class="font-semibold text-teal-700 underline">Syarat &amp; Ketentuan</a>.</p>
+        <p>Lihat juga <a href="{{ route('legal.terms') }}" class="font-semibold text-ocean-700 underline">Syarat &amp; Ketentuan</a>.</p>
     </article>
 </x-app-layout>

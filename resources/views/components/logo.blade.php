@@ -1,9 +1,9 @@
-{{-- Wordmark JastipKu: label bagasi (luggage tag) + nama. Identitas sendiri, bukan meniru marketplace lain. --}}
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2 font-bold tracking-tight text-teal-700']) }}>
-    <svg viewBox="0 0 24 24" class="size-7" aria-hidden="true">
-        <path fill="currentColor" d="M7 3h10a2 2 0 0 1 2 2v12.5a1 1 0 0 1-.4.8l-5.4 4.05a2 2 0 0 1-2.4 0L5.4 18.3a1 1 0 0 1-.4-.8V5a2 2 0 0 1 2-2Z" />
-        <circle cx="12" cy="7.5" r="1.6" fill="#fff" />
-        <path d="M8.5 12.5h7M8.5 15.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+{{-- Wordmark: label bagasi biru dengan lubang tali kuning + "jastipku" huruf kecil. Identitas sendiri. --}}
+<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2 text-ink-900']) }}>
+    <svg viewBox="0 0 32 32" class="size-8 shrink-0" aria-hidden="true">
+        <path fill="#2D5BFF" d="M9 3h14a3 3 0 0 1 3 3v17.2a2 2 0 0 1-.8 1.6l-7.4 5.5a3 3 0 0 1-3.6 0l-7.4-5.5a2 2 0 0 1-.8-1.6V6a3 3 0 0 1 3-3Z" />
+        <circle cx="16" cy="9.5" r="2.6" fill="#FFCB1F" />
+        <path d="M11 16h10M11 20h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
     </svg>
-    <span class="text-lg">Jastip<span class="text-stone-900">Ku</span></span>
+    <span class="font-display text-[1.35rem] font-extrabold leading-none tracking-tight">jastipku</span>
 </span>

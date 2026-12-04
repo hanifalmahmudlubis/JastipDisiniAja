@@ -10,10 +10,10 @@ Dokumen sumber: [PRD](PRD-Marketplace-Jastip.md) · [Desain UI](DESIGN.md) ·
 ## Fitur utama
 
 - **Pembeli:** katalog trip & pencarian, keranjang per trip, checkout dengan kuota aman (row lock), transfer manual + unggah bukti,
-  tagihan tambahan (harga aktual/ongkir) yang bisa ditolak per barang, kode ambil 6 digit, ulasan dengan foto,
-  request barang custom, follow jastiper & langganan kota, bookmark trip.
-- **Penjual:** pengajuan & verifikasi, kelola trip/produk/titik ambil, verifikasi pembayaran, unggah struk, kirim/serah terima,
-  refund, balas ulasan, statistik toko, badge *Jastiper Terpercaya*, menilai pembeli.
+  tagihan tambahan (harga aktual/ongkir) yang bisa ditolak per barang, kode ambil 6 digit, ulasan dengan foto.
+  Hanya akun pembeli yang bisa memesan.
+- **Penjual:** daftar sebagai penjual → **wajib di-ACC admin**, lalu kelola jastip/barang/titik ambil, verifikasi pembayaran,
+  unggah struk, kirim/serah terima, refund, balas ulasan, badge *Jastiper Terpercaya*.
 - **Admin:** dashboard, kelola user (tangguhkan/blokir/paksa logout/reset password/ubah role), verifikasi penjual,
   moderasi, laporan, keputusan sengketa, inbox bantuan, master data, pengaturan & mode maintenance, audit log, log login, status integrasi.
 - **Realtime:** chat & notifikasi lewat Laravel Reverb, dengan fallback polling.
@@ -40,7 +40,7 @@ Semua alamat relatif terhadap `APP_URL` (lokal: `http://127.0.0.1:8000`). Rute y
 | `/kebijakan-privasi` | Kebijakan Privasi |
 | `/login`, `/register`, `/forgot-password` | Masuk, daftar, lupa password |
 
-### Pembeli (login)
+### Pembeli (login sebagai pembeli — penjual & admin tidak bisa memesan)
 | URL | Keterangan |
 |---|---|
 | `/cart` | Keranjang per trip |
@@ -48,13 +48,11 @@ Semua alamat relatif terhadap `APP_URL` (lokal: `http://127.0.0.1:8000`). Rute y
 | `/orders` | Daftar pesanan saya |
 | `/orders/{order}` | Detail pesanan, bayar, komplain, refund |
 | `/orders/{order}/review` | Tulis ulasan |
-| `/custom-requests` | Permintaan barang custom |
 | `/chat` | Chat realtime |
 | `/notifications` | Notifikasi |
-| `/me/bookmarks`, `/me/following`, `/me/cities` | Bookmark, ikuti penjual, langganan kota |
 | `/me/addresses` | Alamat pengiriman |
 | `/profile` | Profil & hapus akun |
-| `/seller/apply` | Daftar sebagai penjual |
+| `/seller/apply` | Ajukan jadi penjual (ditinjau admin) |
 
 ### Penjual (login, sudah diverifikasi admin)
 | URL | Keterangan |
@@ -63,9 +61,7 @@ Semua alamat relatif terhadap `APP_URL` (lokal: `http://127.0.0.1:8000`). Rute y
 | `/seller/trips`, `/seller/trips/create` | Kelola trip |
 | `/seller/pickup-points` | Titik ambil |
 | `/seller/orders`, `/seller/orders/{order}` | Pesanan masuk |
-| `/seller/custom-requests` | Jawab permintaan barang custom |
 | `/seller/reviews` | Ulasan & balasan |
-| `/seller/stats` | Statistik toko |
 
 ### Admin (login sebagai admin)
 | URL | Keterangan |

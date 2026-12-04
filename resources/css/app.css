@@ -9,12 +9,17 @@
     }
 
     body {
-        @apply bg-stone-50 text-stone-900;
+        @apply bg-ink-50 font-sans text-ink-900;
+    }
+
+    /* Judul memakai Bricolage Grotesque (DESIGN.md revisi 4 Des 2026) */
+    h1, h2, h3 {
+        @apply font-display tracking-tight;
     }
 
     /* Fokus terlihat (DESIGN.md §7) */
     :focus-visible {
-        @apply outline-none ring-2 ring-teal-700 ring-offset-2;
+        @apply outline-none ring-2 ring-ocean-700 ring-offset-2;
     }
 
     [x-cloak] {
@@ -23,19 +28,7 @@
 }
 
 @layer components {
-    /* Anak-anak elemen .stagger muncul bergantian (DESIGN.md §2.6) */
-    .stagger > * {
-        @apply animate-fade-up;
-    }
-    .stagger > *:nth-child(1) { animation-delay: 0ms; }
-    .stagger > *:nth-child(2) { animation-delay: 60ms; }
-    .stagger > *:nth-child(3) { animation-delay: 120ms; }
-    .stagger > *:nth-child(4) { animation-delay: 180ms; }
-    .stagger > *:nth-child(5) { animation-delay: 240ms; }
-    .stagger > *:nth-child(6) { animation-delay: 300ms; }
-    .stagger > *:nth-child(7) { animation-delay: 360ms; }
-    .stagger > *:nth-child(8) { animation-delay: 420ms; }
-    .stagger > *:nth-child(n + 9) { animation-delay: 480ms; }
+    /* Revisi UI tenang (4 Des 2026): .stagger tidak lagi menganimasikan isi daftar. */
 
     /* Muncul saat di-scroll: x-intersect.once="$el.classList.add('reveal-in')" */
     .reveal {
@@ -52,7 +45,7 @@
 
     /* Teks gradasi untuk judul besar */
     .text-gradient {
-        @apply bg-gradient-to-r from-teal-700 via-cyan-700 to-violet-700 bg-clip-text text-transparent;
+        @apply text-ocean-800;
     }
 
     /* Skeleton loading berkilau */
@@ -63,7 +56,7 @@
 
     /* Blob dekoratif yang melayang */
     .blob {
-        @apply pointer-events-none absolute rounded-full opacity-50 blur-3xl animate-float;
+        display: none;
     }
 }
 
@@ -82,4 +75,10 @@
         opacity: 1;
         transform: none;
     }
+}
+
+/* Revisi UI tenang (4 Des 2026): konten langsung tampil, tanpa muncul bergeser saat di-scroll. */
+.reveal {
+    opacity: 1 !important;
+    transform: none !important;
 }

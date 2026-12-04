@@ -16,9 +16,9 @@ class SchemaTest extends TestCase
             'users', 'seller_profiles', 'cities', 'categories', 'trips', 'products', 'product_images',
             'pickup_points', 'trip_pickup_points', 'addresses', 'cart_items', 'orders', 'order_items',
             'order_status_histories', 'order_sequences', 'payments', 'shipments', 'reviews', 'review_photos',
-            'review_helpfuls', 'conversations', 'conversation_participants', 'messages', 'blocks', 'follows',
-            'city_subscriptions', 'bookmarks', 'notifications', 'reports', 'disputes', 'banned_words',
-            'settings', 'audit_logs', 'login_attempts', 'webhook_logs', 'custom_requests', 'buyer_ratings',
+            'review_helpfuls', 'conversations', 'conversation_participants', 'messages', 'blocks',
+            'notifications', 'reports', 'disputes', 'banned_words',
+            'settings', 'audit_logs', 'login_attempts', 'webhook_logs',
             'jobs', 'sessions', 'cache',
         ];
 

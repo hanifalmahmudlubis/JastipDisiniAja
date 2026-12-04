@@ -11,21 +11,21 @@
     </span>
     <span class="min-w-0">
         <span class="flex items-center gap-1">
-            <span class="truncate font-semibold text-stone-900 {{ $big ? 'text-base' : 'text-sm' }}">{{ $name }}</span>
+            <span class="truncate font-semibold text-ink-900 {{ $big ? 'text-base' : 'text-sm' }}">{{ $name }}</span>
             @if ($seller->isSeller())
-                <span class="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-teal-700">
+                <span class="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-ocean-700">
                     <x-icon name="check-badge" class="size-4" /> Terverifikasi
                 </span>
             @endif
         </span>
-        <span class="flex items-center gap-2 text-xs text-stone-600">
+        <span class="flex items-center gap-2 text-xs text-ink-600">
             @if (($profile?->rating_count ?? 0) > 0)
                 <x-rating-stars :value="$profile->rating_avg" :count="$profile->rating_count" />
             @else
-                <span class="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-800">Baru</span>
+                <span class="rounded-full bg-bloom-100 px-2 py-0.5 font-semibold text-bloom-800">Baru</span>
             @endif
             @if ($profile?->is_trusted)
-                <span class="rounded-full bg-gradient-to-r from-violet-700 to-fuchsia-700 px-2 py-0.5 font-semibold text-white">Jastiper Terpercaya</span>
+                <span class="rounded-full bg-bloom-700 px-2 py-0.5 font-semibold text-white">Jastiper Terpercaya</span>
             @endif
         </span>
     </span>

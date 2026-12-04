@@ -10,7 +10,7 @@
     <select id="{{ $id }}" name="{{ $name }}"
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
         @if ($error) aria-invalid="true" @endif
-        {{ $attributes->merge(['class' => 'block h-11 w-full rounded-lg border-stone-200 bg-white text-sm md:text-base text-stone-900 focus:border-teal-700 focus:ring-teal-700 '.($error ? 'border-red-700' : '')]) }}>
+        {{ $attributes->merge(['class' => 'block h-11 w-full rounded-lg border-ink-200 bg-white text-sm md:text-base text-ink-900 focus:border-ocean-700 focus:ring-ocean-700 '.($error ? 'border-bloom-700' : '')]) }}>
         @if ($placeholder)
             <option value="">{{ $placeholder }}</option>
         @endif

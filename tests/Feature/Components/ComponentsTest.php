@@ -25,7 +25,7 @@ class ComponentsTest extends TestCase
         $html = Blade::render('<x-status-badge :status="$s"/>', ['s' => OrderStatus::Paid]);
 
         $this->assertStringContainsString('Dibayar', $html);
-        $this->assertStringContainsString('green-700', $html);
+        $this->assertStringContainsString('ocean-', $html);
     }
 
     public function test_status_badge_tolerates_unknown_status(): void
@@ -33,7 +33,7 @@ class ComponentsTest extends TestCase
         $html = Blade::render('<x-status-badge status="aneh"/>');
 
         $this->assertStringContainsString('aneh', $html);
-        $this->assertStringContainsString('stone-', $html);
+        $this->assertStringContainsString('ink-', $html);
     }
 
     public function test_input_has_visible_label_and_described_error(): void
@@ -47,25 +47,24 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('aria-invalid="true"', $html);
     }
 
-    public function test_button_variants_use_colorful_tokens_and_motion(): void
+    public function test_button_variants_are_solid_and_calm(): void
     {
         $primary = Blade::render('<x-button>Simpan</x-button>');
-        $this->assertStringContainsString('from-teal-700', $primary);
-        $this->assertStringContainsString('to-cyan-700', $primary);
-        $this->assertStringContainsString('hover:-translate-y-0.5', $primary);
-        $this->assertStringContainsString('active:scale-[0.97]', $primary);
+        $this->assertStringContainsString('bg-ocean-600', $primary);
+        $this->assertStringNotContainsString('bg-gradient', $primary);
+        $this->assertStringNotContainsString('translate-y', $primary);
         $this->assertStringContainsString('h-11', $primary);
-        $this->assertStringContainsString('from-violet-700', Blade::render('<x-button variant="accent">Ikuti</x-button>'));
-        $this->assertStringContainsString('bg-red-700', Blade::render('<x-button variant="danger">Hapus</x-button>'));
+        $this->assertStringContainsString('bg-sun-400', Blade::render('<x-button variant="accent">Ikuti</x-button>'));
+        $this->assertStringContainsString('bg-bloom-700', Blade::render('<x-button variant="danger">Hapus</x-button>'));
     }
 
-    public function test_pages_animate_in_and_have_decorative_blobs(): void
+    public function test_pages_are_calm_without_floating_decoration(): void
     {
         $html = $this->get('/')->getContent();
 
-        $this->assertStringContainsString('animate-fade-up', $html);
-        $this->assertStringContainsString('animate-float', $html);
-        $this->assertStringContainsString('animate-gradient-x', $html);
+        $this->assertStringNotContainsString('animate-float', $html);
+        $this->assertStringNotContainsString('animate-gradient-x', $html);
+        $this->assertStringNotContainsString('class="blob', $html);
     }
 
     public function test_reduced_motion_is_respected_in_css(): void
@@ -83,7 +82,7 @@ class ComponentsTest extends TestCase
 
     public function test_home_page_uses_app_layout(): void
     {
-        $this->get('/')->assertOk()->assertSee('JastipKu')->assertSee('family=Plus+Jakarta+Sans', false);
+        $this->get('/')->assertOk()->assertSee('jastipku')->assertSee('family=Bricolage+Grotesque', false);
     }
 
     public function test_seller_layout_has_seller_menu(): void
@@ -91,7 +90,7 @@ class ComponentsTest extends TestCase
         $this->actingAs(User::factory()->seller()->create())
             ->get('/seller')
             ->assertOk()
-            ->assertSee('Dashboard Penjual')
+            ->assertSee('Buat Jastip Baru')
             ->assertSee('Titik Ambil');
     }
 
@@ -102,5 +101,21 @@ class ComponentsTest extends TestCase
             ->assertOk()
             ->assertSee('Verifikasi Penjual')
             ->assertSee('Integrasi');
+    }
+
+    /** DESIGN.md revisi 4 Des 2026: hanya tiga warna (ocean, sun, bloom) + netral ink. */
+    public function test_views_only_use_the_three_color_palette(): void
+    {
+        $other = 'teal|cyan|sky|indigo|emerald|green|blue|violet|fuchsia|rose|pink|red|purple|amber|orange|yellow|lime|stone|slate|gray|zinc|neutral';
+        $pattern = '/\b(?:bg|text|ring|border|from|to|via|fill|stroke|divide|placeholder|outline)-(?:'.$other.')-\d{2,3}\b/';
+        $offenders = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'))) as $file) {
+            if ($file->isFile() && preg_match_all($pattern, file_get_contents($file->getPathname()), $m)) {
+                $offenders[] = $file->getFilename().': '.implode(', ', array_unique($m[0]));
+            }
+        }
+
+        $this->assertSame([], $offenders, 'Pakai ocean/sun/bloom/ink saja');
     }
 }

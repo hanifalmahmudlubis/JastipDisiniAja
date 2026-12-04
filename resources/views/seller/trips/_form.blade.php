@@ -7,7 +7,7 @@
 
 @csrf
 @if ($locked)
-    <div class="rounded-xl border border-amber-700/20 bg-amber-50 p-4 text-sm text-amber-700">
+    <div class="rounded-xl border border-sun-700/20 bg-sun-50 p-4 text-sm text-sun-700">
         Trip ini sudah punya pesanan. Kota, tanggal, kuota, dan metode terkunci. Kamu masih bisa mengubah judul, deskripsi, kebijakan fee, sampul, dan memperpanjang waktu tutup order.
     </div>
 @endif
@@ -48,8 +48,8 @@
         <p class="text-sm font-medium">Cara pembeli menerima barang</p>
         <div class="grid gap-2 sm:grid-cols-3">
             @foreach ($methods as $value => $label)
-                <label class="flex h-11 items-center gap-2 rounded-lg px-3 text-sm ring-1 ring-stone-200 has-[:checked]:bg-teal-50 has-[:checked]:ring-teal-700">
-                    <input type="checkbox" name="shipping_methods[]" value="{{ $value }}" class="rounded border-stone-300 text-teal-700 focus:ring-teal-700"
+                <label class="flex h-11 items-center gap-2 rounded-lg px-3 text-sm ring-1 ring-ink-200 has-[:checked]:bg-ocean-50 has-[:checked]:ring-ocean-700">
+                    <input type="checkbox" name="shipping_methods[]" value="{{ $value }}" class="rounded border-ink-300 text-ocean-700 focus:ring-ocean-700"
                         @checked(in_array($value, $selectedMethods, true)) @disabled($locked)
                         @if ($value === 'pickup') x-on:change="pickup = $event.target.checked" @endif>
                     {{ $label }}
@@ -61,26 +61,26 @@
                 <input type="hidden" name="shipping_methods[]" value="{{ $method }}">
             @endforeach
         @endif
-        @error('shipping_methods') <p class="text-xs font-medium text-red-700">{{ $message }}</p> @enderror
+        @error('shipping_methods') <p class="text-xs font-medium text-bloom-700">{{ $message }}</p> @enderror
 
-        <div x-show="pickup" x-cloak class="space-y-2 rounded-lg bg-stone-50 p-3">
+        <div x-show="pickup" x-cloak class="space-y-2 rounded-lg bg-ink-50 p-3">
             <p class="text-sm font-medium">Titik ambil untuk trip ini</p>
             @forelse ($pickupPoints as $point)
                 <label class="flex items-start gap-2 text-sm">
-                    <input type="checkbox" name="pickup_point_ids[]" value="{{ $point->id }}" class="mt-0.5 rounded border-stone-300 text-teal-700 focus:ring-teal-700"
+                    <input type="checkbox" name="pickup_point_ids[]" value="{{ $point->id }}" class="mt-0.5 rounded border-ink-300 text-ocean-700 focus:ring-ocean-700"
                         @checked(in_array($point->id, $selectedPoints)) @disabled($locked)>
-                    <span><span class="font-medium">{{ $point->name }}</span> <span class="text-stone-600">{{ $point->address }}</span></span>
+                    <span><span class="font-medium">{{ $point->name }}</span> <span class="text-ink-600">{{ $point->address }}</span></span>
                 </label>
             @empty
-                <p class="text-sm text-stone-600">Belum ada titik ambil. <a href="{{ route('seller.pickup-points.create') }}" class="font-medium text-teal-700 underline">Tambah titik ambil</a> dulu.</p>
+                <p class="text-sm text-ink-600">Belum ada titik ambil. <a href="{{ route('seller.pickup-points.create') }}" class="font-medium text-ocean-700 underline">Tambah titik ambil</a> dulu.</p>
             @endforelse
             @if ($locked)
                 @foreach ($selectedPoints as $pointId)
                     <input type="hidden" name="pickup_point_ids[]" value="{{ $pointId }}">
                 @endforeach
             @endif
-            @error('pickup_point_ids') <p class="text-xs font-medium text-red-700">{{ $message }}</p> @enderror
-            @error('pickup_point_ids.*') <p class="text-xs font-medium text-red-700">{{ $message }}</p> @enderror
+            @error('pickup_point_ids') <p class="text-xs font-medium text-bloom-700">{{ $message }}</p> @enderror
+            @error('pickup_point_ids.*') <p class="text-xs font-medium text-bloom-700">{{ $message }}</p> @enderror
         </div>
     </div>
 </fieldset>

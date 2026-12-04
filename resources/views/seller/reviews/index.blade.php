@@ -14,7 +14,7 @@
                         <x-button type="button" variant="ghost" size="sm" x-show="!open" x-on:click="open = true">Balas</x-button>
                         <div x-show="open" x-cloak x-transition class="flex flex-1 gap-2">
                             <label for="reply-{{ $review->id }}" class="sr-only">Balasan</label>
-                            <input id="reply-{{ $review->id }}" name="reply" maxlength="1000" required class="h-10 flex-1 rounded-xl border-stone-200 text-sm focus:border-teal-700 focus:ring-teal-700" placeholder="Tulis balasan (hanya sekali)">
+                            <input id="reply-{{ $review->id }}" name="reply" maxlength="1000" required class="h-10 flex-1 rounded-xl border-ink-200 text-sm focus:border-ocean-700 focus:ring-ocean-700" placeholder="Tulis balasan (hanya sekali)">
                             <x-button size="sm">Kirim</x-button>
                         </div>
                     </form>

@@ -34,6 +34,15 @@ abstract class AppNotification extends Notification implements ShouldQueue
         return $channels;
     }
 
+    /**
+     * Notifikasi in-app ditulis langsung (sync) supaya tetap muncul walau `queue:work` belum jalan;
+     * siaran realtime & email tetap lewat queue agar request tidak lambat.
+     */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
+    }
+
     public function toArray(object $notifiable): array
     {
         return array_merge(['icon' => 'bell'], $this->payload($notifiable));

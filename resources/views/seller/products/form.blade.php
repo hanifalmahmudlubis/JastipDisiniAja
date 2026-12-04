@@ -1,18 +1,18 @@
 <x-layouts.seller :title="$product->exists ? 'Ubah produk' : 'Tambah produk'">
-    <a href="{{ route('seller.trips.show', $trip) }}" class="inline-flex items-center gap-1 text-sm font-medium text-teal-700">
+    <a href="{{ route('seller.trips.show', $trip) }}" class="inline-flex items-center gap-1 text-sm font-medium text-ocean-700">
         <x-icon name="arrow-left" class="size-4" /> {{ $trip->title }}
     </a>
     <h1 class="text-xl font-bold md:text-2xl">{{ $product->exists ? 'Ubah produk' : 'Tambah produk' }}</h1>
 
     <form method="POST" enctype="multipart/form-data" novalidate
         action="{{ $product->exists ? route('seller.trips.products.update', [$trip, $product]) : route('seller.trips.products.store', $trip) }}"
-        class="max-w-2xl space-y-5 rounded-2xl bg-white/90 p-5 shadow-sm ring-1 ring-stone-200 backdrop-blur"
+        class="max-w-2xl space-y-5 rounded-xl bg-white/90 p-5 border border-ink-200 "
         x-data="{ price: {{ (int) old('estimated_price', $product->estimated_price ?? 0) }}, fee: {{ (int) old('jastip_fee', $product->jastip_fee ?? 0) }} }">
         @csrf
         @if ($product->exists) @method('PUT') @endif
 
         @if ($product->status === \App\Enums\ProductStatus::Held)
-            <div class="rounded-xl border border-amber-700/20 bg-amber-50 p-3 text-sm text-amber-700">
+            <div class="rounded-xl border border-sun-700/20 bg-sun-50 p-3 text-sm text-sun-700">
                 Ditahan untuk review: {{ $product->held_reason }} Ubah isinya bila keliru, sistem akan mengecek ulang.
             </div>
         @endif
@@ -20,7 +20,7 @@
         <x-input name="name" label="Nama barang" :value="$product->name" required maxlength="120" placeholder="Brownies Amanda original" />
         <div class="space-y-1">
             <label for="category_id" class="block text-sm font-medium">Kategori</label>
-            <select id="category_id" name="category_id" required class="block h-11 w-full rounded-xl border-stone-200 bg-white focus:border-teal-700 focus:ring-teal-700">
+            <select id="category_id" name="category_id" required class="block h-11 w-full rounded-xl border-ink-200 bg-white focus:border-ocean-700 focus:ring-ocean-700">
                 <option value="">Pilih kategori</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" @selected((string) old('category_id', $product->category_id) === (string) $category->id)>
@@ -28,7 +28,7 @@
                     </option>
                 @endforeach
             </select>
-            @error('category_id') <p class="text-xs font-medium text-red-700">{{ $message }}</p> @enderror
+            @error('category_id') <p class="text-xs font-medium text-bloom-700">{{ $message }}</p> @enderror
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
@@ -39,9 +39,9 @@
         </div>
 
         {{-- Pratinjau harga untuk pembeli, ikut berubah saat mengetik --}}
-        <div class="flex items-center justify-between rounded-xl bg-gradient-to-r from-teal-50 to-violet-50 px-4 py-3 text-sm ring-1 ring-teal-700/10">
-            <span class="text-stone-700">Pembeli melihat</span>
-            <span class="text-lg font-bold tabular-nums text-teal-700"
+        <div class="flex items-center justify-between rounded-xl bg-ocean-50 px-4 py-3 text-sm ring-1 ring-ocean-700/10">
+            <span class="text-ink-700">Pembeli melihat</span>
+            <span class="text-lg font-bold tabular-nums text-ocean-700"
                 x-text="'Rp' + (Number(price) + Number(fee)).toLocaleString('id-ID')"></span>
         </div>
 
@@ -51,12 +51,12 @@
 
         @if ($product->exists && $product->images->isNotEmpty())
             <fieldset>
-                <legend class="text-sm font-medium">Foto saat ini <span class="font-normal text-stone-600">(centang untuk menghapus)</span></legend>
+                <legend class="text-sm font-medium">Foto saat ini <span class="font-normal text-ink-600">(centang untuk menghapus)</span></legend>
                 <div class="mt-2 flex flex-wrap gap-3">
                     @foreach ($product->images as $image)
                         <label class="group relative cursor-pointer">
-                            <img src="{{ Storage::disk('public')->url($image->path) }}" alt="{{ $product->name }}" class="size-20 rounded-xl object-cover ring-1 ring-stone-200 transition group-has-[:checked]:opacity-40">
-                            <input type="checkbox" name="remove_image_ids[]" value="{{ $image->id }}" class="absolute right-1 top-1 rounded border-stone-300 text-red-700 focus:ring-red-700">
+                            <img src="{{ Storage::disk('public')->url($image->path) }}" alt="{{ $product->name }}" class="size-20 rounded-xl object-cover ring-1 ring-ink-200 transition group-has-[:checked]:opacity-40">
+                            <input type="checkbox" name="remove_image_ids[]" value="{{ $image->id }}" class="absolute right-1 top-1 rounded border-ink-300 text-bloom-700 focus:ring-bloom-700">
                         </label>
                     @endforeach
                 </div>
@@ -73,7 +73,7 @@
     @if ($product->exists)
         <form method="POST" action="{{ route('seller.trips.products.destroy', [$trip, $product]) }}" class="max-w-2xl">
             @csrf @method('DELETE')
-            <x-button variant="ghost" class="text-red-700">Hapus produk ini</x-button>
+            <x-button variant="ghost" class="text-bloom-700">Hapus produk ini</x-button>
         </form>
     @endif
 </x-layouts.seller>

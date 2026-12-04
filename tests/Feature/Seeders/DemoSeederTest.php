@@ -36,6 +36,5 @@ class DemoSeederTest extends TestCase
         $this->actingAs($buyer)->get('/orders')->assertOk();
         $seller = User::query()->where('email', 'rina@jastipku.test')->sole();
         $this->actingAs($seller)->get('/seller')->assertOk();
-        $this->actingAs($seller)->get('/seller/stats')->assertOk();
     }
 }

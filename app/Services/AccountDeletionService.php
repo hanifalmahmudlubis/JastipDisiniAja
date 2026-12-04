@@ -61,10 +61,6 @@ class AccountDeletionService
 
             $user->addresses()->delete();
             $user->cartItems()->delete();
-            $user->following()->detach();
-            $user->followers()->detach();
-            $user->subscribedCities()->detach();
-            $user->bookmarkedTrips()->detach();
             $user->notifications()->delete();
 
             $user->forceFill([
