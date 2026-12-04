@@ -21,24 +21,25 @@ Dokumen sumber: [PRD](PRD-Marketplace-Jastip.md) · [Desain UI](DESIGN.md) ·
 
 ## Stack
 
-Laravel 13 · PHP ≥ 8.3 · MySQL 8 / MariaDB ≥ 10.4 · Blade + Livewire 3 + Alpine.js · Tailwind CSS 3 ·
+Laravel 13 · PHP ≥ 8.3 · **SQLite** (bisa diganti MySQL/MariaDB) · Blade + Livewire 3 + Alpine.js · Tailwind CSS 3 ·
 Breeze (auth) + Fortify (TOTP 2FA admin) · Reverb + Echo · queue `database`.
 
 ## Menjalankan di lokal
 
-Prasyarat: PHP 8.3+ (ekstensi `pdo_mysql`, `gd`, `intl`, `zip`), Composer, Node 20+, MySQL/MariaDB.
+Prasyarat: PHP 8.3+ (ekstensi `pdo_sqlite`, `gd`, `intl`, `zip`), Composer, Node 20+.
+**Tidak perlu XAMPP/MySQL** dan folder proyek tidak harus di `htdocs` — database berupa satu file `database/database.sqlite`.
 
 ```bash
 composer install
 npm install
 cp .env.example .env
 php artisan key:generate
-php artisan reverb:install   # bila REVERB_APP_KEY/SECRET di .env masih kosong
 ```
 
-Atur koneksi database di `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), lalu:
+Isi `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` di `.env` dengan teks acak apa saja bila masih kosong. Lalu:
 
 ```bash
+touch database/database.sqlite          # Windows PowerShell: New-Item database\database.sqlite
 php artisan migrate --seed            # tabel + data master (kota, kategori, pengaturan)
 php artisan db:seed --class=DemoSeeder # opsional: akun & transaksi contoh (JANGAN di production)
 php artisan storage:link
@@ -68,7 +69,7 @@ Admin produksi dibuat lewat `php artisan jastip:make-admin email@domain.com` (pa
 ## Test & kualitas
 
 ```bash
-php artisan test              # feature test (butuh database test, lihat phpunit.xml: jastipku_testing)
+php artisan test              # feature test, memakai SQLite in-memory (tidak menyentuh database dev)
 ./vendor/bin/pint --test      # gaya kode
 npm run build                 # pastikan aset bisa di-build
 ```
@@ -78,7 +79,8 @@ kode ambil, webhook dengan signature salah, 2FA admin, paksa logout, sengketa, l
 
 ## Deploy ke VPS (Ubuntu + Nginx)
 
-1. Pasang PHP 8.3-FPM (+ ekstensi di atas), Nginx, MySQL 8, Node 20, Composer, Supervisor.
+1. Pasang PHP 8.3-FPM (+ ekstensi di atas), Nginx, Node 20, Composer, Supervisor. SQLite cukup untuk skala kecil
+   (pastikan `database/` bisa ditulis user `www-data`); untuk trafik besar pakai MySQL 8 dengan `DB_CONNECTION=mysql`.
 2. Clone repo ke `/var/www/jastipku`, lalu:
    ```bash
    composer install --no-dev --optimize-autoloader
@@ -103,6 +105,16 @@ Driver dipilih lewat `PAYMENT_DRIVER` (`manual` | `midtrans` | `xendit`) dan `SH
 API key **hanya** di `.env`. Driver API masih berupa template yang melempar `IntegrationNotConfiguredException` sampai key diisi
 dan TODO di kelasnya dilengkapi (`app/Services/Payment`, `app/Services/Shipping`). Webhook: `POST /webhooks/{payment|shipping}/{provider}`
 — diverifikasi signature, idempoten, dicatat di `webhook_logs` (lihat menu Admin → Integrasi).
+
+## Database: SQLite
+
+- File: `database/database.sqlite` (diabaikan git). Backup cukup salin file itu saat aplikasi tidak menulis,
+  atau `sqlite3 database/database.sqlite ".backup backup.sqlite"`.
+- `config/database.php` memakai `journal_mode=WAL` (pembaca tidak memblokir penulis), `busy_timeout=5000`
+  (menunggu lock, bukan langsung "database is locked"), dan `transaction_mode=IMMEDIATE` (pengganti
+  `lockForUpdate` agar checkout/kuota tetap berurutan).
+- Pindah ke MySQL/MariaDB: ubah `DB_CONNECTION=mysql` + isi `DB_HOST/DB_PORT/DB_DATABASE/DB_USERNAME/DB_PASSWORD`,
+  lalu `php artisan migrate --seed`. Data SQLite tidak ikut pindah otomatis.
 
 ## Keamanan (ringkas)
 

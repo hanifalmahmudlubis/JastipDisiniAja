@@ -43,7 +43,7 @@ Dokumen ini **tidak mengulang** PRD. Ia mencatat (1) keputusan cara membangun, (
 |---|---|
 | PHP | 8.4.26 (ext: pdo_mysql, pdo_sqlite, gd, intl, mbstring, zip, bcmath, fileinfo, openssl; **tanpa** sodium) |
 | Composer / Node | 2.8.12 / 22.23 |
-| Database lokal | **MariaDB 10.4** (XAMPP), bukan MySQL 8 seperti CLAUDE.md. Saat ini belum berjalan. Kompatibilitas Laravel 13 dengan MariaDB 10.4 **belum diverifikasi** — dicek di Sprint 1; bila gagal, minta pemilik meng-upgrade MariaDB/MySQL. |
+| Database lokal | **Diperbarui 4 Des 2026: SQLite** (`database/database.sqlite`) atas permintaan pemilik — tanpa XAMPP, folder tidak di `htdocs`. Catatan awal: **MariaDB 10.4** (XAMPP), bukan MySQL 8 seperti CLAUDE.md. Saat ini belum berjalan. Kompatibilitas Laravel 13 dengan MariaDB 10.4 **belum diverifikasi** — dicek di Sprint 1; bila gagal, minta pemilik meng-upgrade MariaDB/MySQL. |
 | Versi paket terbaru yang kompatibel | Laravel **13**, Breeze 2.4, Livewire **3.8** (v4 ada, tapi CLAUDE.md menetapkan 3), Fortify 1.44, Reverb 1.14 |
 | Git | Folder belum repo git → `git init` di awal Sprint 1; `graphify-out/` dimasukkan ke `.git/info/exclude`. **Tidak ada commit** selama pengerjaan otomatis (CLAUDE.md); pemilik bisa meminta commit per sprint kapan saja. |
 | Fallback versi | Bila Laravel 13 menolak MariaDB 10.4, builder turun ke **Laravel 12** (tetap ≥ 11 sesuai CLAUDE.md) dengan versi Breeze/Livewire 3/Fortify/Reverb yang cocok, tanpa bertanya. |
@@ -63,10 +63,10 @@ Semua butir di bagian ini adalah **keputusan builder** kecuali ditandai lain.
 
 ### 5.1 Fondasi
 - Laravel 13 + Breeze (Blade) + Livewire 3.8 + Alpine (bundel Livewire) + Tailwind; Fortify **hanya** untuk fitur 2FA (route login/register tetap milik Breeze).
-- **Test DB:** MariaDB database terpisah `jastipku_testing` (bukan SQLite) supaya perilaku enum/json/`lockForUpdate` sama dengan dev. Test runner = PHPUnit bawaan.
+- **Test DB:** SQLite in-memory (sama dengan driver dev sejak 4 Des 2026; sebelumnya MariaDB `jastipku_testing`). Test runner = PHPUnit bawaan.
 - **Ikon:** komponen Blade SVG inline (`<x-icon name="...">`) berisi path Heroicons (MIT) — tidak menambah package.
 - **Kompres gambar:** `ImageService` memakai ext GD (sudah ada) — resize sisi terpanjang 1600px, JPEG/WebP kualitas 80. Tidak menambah package.
-- **Dependency JS baru** (semua gratis, MIT/BSD): `laravel-echo`, `pusher-js` (klien protokol saja), `chart.js`, `leaflet`. Dependency PHP baru: `laravel/reverb`, `laravel/fortify`, `livewire/livewire`. Tidak ada yang lain tanpa persetujuan.
+- **Dependency JS baru** (semua gratis, MIT/BSD): `laravel-echo`, `pusher-js` (klien protokol saja). (`chart.js` dan `leaflet` akhirnya **tidak** dipakai: grafik = SVG sendiri, peta = tautan OSM.) Dependency PHP baru: `laravel/reverb`, `laravel/fortify`, `livewire/livewire`. Tidak ada yang lain tanpa persetujuan.
 - Enum PHP di `app/Enums`: `UserRole`, `UserStatus`, `VerificationStatus`, `TripStatus`, `ProductStatus`, `OrderStatus`, `FulfillmentMethod`, `PaymentType`, `PaymentStatus`, `ConversationType`, `ReportStatus`, `DisputeStatus`, dll. Label UI & warna badge diambil dari enum (`label()`, `color()`) sesuai DESIGN.md §4.
 - Waktu disimpan UTC (`APP_TIMEZONE=UTC`), ditampilkan `Asia/Jakarta` lewat helper/`Carbon::setTimezone` di presenter.
 - Teks UI di `lang/id`, locale default `id`.
@@ -137,7 +137,7 @@ CLAUDE.md: kode **disimpan sebagai hash**; PRD/DESIGN: kode **ditampilkan** di h
 
 ### 5.9 Order & checkout
 - Keranjang disimpan di DB (`cart_items`: user, trip, product, qty, variant, note) supaya tidak hilang antar perangkat; dikelompokkan per trip; checkout per trip (jawaban pertanyaan terbuka #5: satu order = satu trip).
-- Kode order `JT-YYYYMMDD-NNNN` dari tabel `order_sequences` (per tanggal, `lockForUpdate`).
+- Kode order `JT-YYYYMMDD-NNNN` dari tabel `order_sequences` (per tanggal WIB) lewat satu upsert atomik: SQLite `ON CONFLICT … RETURNING`, MySQL `ON DUPLICATE KEY … LAST_INSERT_ID`.
 - Penjual tidak bisa memesan dari trip sendiri; user `suspended`/`banned` tidak bisa checkout/chat.
 - Rekening penjual hanya tampil di halaman bayar order (pihak order).
 
@@ -164,9 +164,9 @@ Sesuai PRD §5.10. Tambahan: review membuat order `completed` bila masih `delive
 | Fitur | Sumber | Catatan |
 |---|---|---|
 | Request barang custom | PRD Could | Pembeli mengajukan barang di luar daftar pada trip `open`; penjual menerima dengan harga & fee → menjadi item keranjang pembeli (produk `custom` milik trip, kuota 1, hanya terlihat pemohon) |
-| Statistik penjual | PRD Could | Grafik order & pendapatan per minggu, produk terlaris (Chart.js) |
-| Email notifikasi | PRD Could | Duplikat ke email bila setting `mail_notifications` aktif; dev memakai Mailpit/log |
-| Peta titik ambil | PRD Could | Leaflet + tile OSM, input koordinat dengan klik peta; opsional |
+| Statistik penjual | PRD Could | Grafik order & pendapatan fee per minggu (SVG `<x-bar-chart>`), produk terlaris, tingkat selesai, median waktu balas |
+| Email notifikasi | PRD Could | Duplikat ke email bila setting `mail_notifications` aktif; dev memakai driver log |
+| Peta titik ambil | PRD Could | Koordinat diisi penjual; pembeli mendapat tautan "Lihat di peta" ke OpenStreetMap (tanpa Leaflet) |
 | Rating penjual ke pembeli | PRD Could | Tepat bayar, mudah dihubungi; hanya terlihat penjual lain |
 | Data demo | Improvisasi | `DemoSeeder`: 1 admin, 3 penjual terverifikasi, 5 pembeli, kota Indonesia (provinsi + kab/kota), kategori, trip di berbagai status, order di berbagai status, ulasan, percakapan |
 | Pencarian kata kunci & urutan | Improvisasi | `/trips?q=` mencari judul trip & nama produk |
@@ -197,3 +197,19 @@ Mengikuti PRD §10, satu sprint = satu rencana implementasi (`docs/superpowers/p
 - Struktur test per fitur (asal memenuhi daftar wajib CLAUDE.md).
 - Ukuran halaman pagination, urutan default, ikon tepat per tempat.
 - Detail visual di luar wireframe DESIGN.md, tetap memakai token yang ada.
+
+## 9. Status implementasi (diperbarui 4 Des 2026)
+
+Sprint 1–8 selesai dan sudah di-push. Penyimpangan dari rencana awal:
+
+| Topik | Rencana | Implementasi |
+|---|---|---|
+| Database | MariaDB 10.4 (XAMPP) | **SQLite** (permintaan pemilik). WAL + `busy_timeout` + `transaction_mode=IMMEDIATE` menggantikan row lock |
+| Test | MariaDB `jastipku_testing` | SQLite in-memory (383 test) |
+| Grafik | Chart.js | Komponen `<x-bar-chart>` (SVG/HTML), tanpa dependency |
+| Peta | Leaflet + OSM | Tautan OpenStreetMap dari koordinat |
+| Transisi sengketa | `disputed → completed / refund_requested` | Ditambah keputusan "refund sah": `disputed → refund_requested → refunded` (tanpa lompatan langsung) |
+| Request custom | Status pending/accepted/rejected | Ditambah `cancelled` (dibatalkan pembeli), maks 5 permintaan menunggu per trip |
+| Hapus akun | Anonimisasi | Plus trip yang belum selesai dibatalkan; ditolak bila ada order berjalan |
+| Kode | — | Peta struktur kode: `graphify-out/` (lokal, tidak di-commit) |
+

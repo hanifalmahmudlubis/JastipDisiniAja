@@ -292,7 +292,7 @@ Label tipe percakapan: "Penjual", "Admin (Bantuan)", "Sengketa" (badge danger). 
 ### 5.8 Admin `/admin`
 - Layout sidebar kiri (desktop) / drawer (mobile).
 - Menu: Dashboard, Users, Verifikasi Penjual, Moderasi, Laporan, Dispute, Bantuan, Master Data, Integrasi, Pengaturan, Audit Log.
-- Dashboard: kartu angka (user, penjual aktif, trip buka, laporan terbuka, dispute terbuka) + grafik order mingguan (Chart.js, gratis).
+- Dashboard: kartu angka (user, penjual aktif, trip buka, laporan terbuka, dispute terbuka) + grafik order mingguan (komponen `<x-bar-chart>` — SVG/HTML buatan sendiri, tanpa library; ada tabel alternatif untuk pembaca layar).
 - Tabel: pencarian, filter status, pagination, aksi di kolom kanan; aksi destruktif lewat modal konfirmasi berisi alasan wajib.
 - Halaman **Integrasi**: dua kartu (Pembayaran, Pengiriman) → driver aktif, status "Key terisi ✓ / Belum dikonfigurasi", tabel 50 log webhook terakhir.
 

@@ -11,7 +11,8 @@ Jika kode bertentangan dengan dokumen, tanyakan dulu — jangan diam-diam memili
 - Akhiri setiap balasan dengan satu baris rekomendasi model & effort untuk tugas itu.
 
 ## Stack (jangan diganti tanpa persetujuan)
-- Laravel (≥ 11) · PHP ≥ 8.2 · MySQL 8 · Blade + Livewire 3 + Alpine.js · Tailwind CSS
+- Laravel 13 · PHP ≥ 8.3 · **SQLite** (file `database/database.sqlite`, tanpa XAMPP/MySQL; disetujui pemilik 4 Des 2026) · Blade + Livewire 3 + Alpine.js · Tailwind CSS 3
+  - MySQL/MariaDB tetap didukung dengan `DB_CONNECTION=mysql` (contoh: `OrderCodeGenerator` punya jalur untuk keduanya). Kode baru harus jalan di **keduanya** — hindari SQL khusus satu driver.
 - Auth: Laravel Breeze (+ Fortify 2FA untuk admin)
 - Realtime: Laravel Reverb + Laravel Echo; fallback polling Livewire
 - Queue `database`, storage disk lokal (`public` + private `local`)
@@ -21,7 +22,9 @@ Jika kode bertentangan dengan dokumen, tanyakan dulu — jangan diam-diam memili
 ```bash
 composer install && npm install
 cp .env.example .env && php artisan key:generate
+touch database/database.sqlite          # Windows: New-Item database\database.sqlite
 php artisan migrate --seed
+php artisan db:seed --class=DemoSeeder  # data demo (opsional, bukan untuk production)
 npm run dev
 php artisan serve
 php artisan reverb:start
@@ -54,7 +57,7 @@ php artisan test
 - Tidak memakai `{!! !!}` untuk data dari user (termasuk isi chat & ulasan).
 - `$fillable` eksplisit; `role`, `status`, `verification_status` tidak boleh mass-assign dari request user.
 - Upload: validasi `mimes` + `max`; bukti bayar, KTP/selfie disimpan di disk **private** dan disajikan lewat controller yang memeriksa Policy.
-- Checkout yang mengurangi kuota: `DB::transaction` + `lockForUpdate`.
+- Checkout yang mengurangi kuota: `DB::transaction` + `lockForUpdate`. Di SQLite, `lockForUpdate` diabaikan; serialisasi dijamin `transaction_mode` **IMMEDIATE** di `config/database.php` — jangan diubah ke DEFERRED.
 - Kode ambil (pickup) disimpan sebagai hash, maks 5 percobaan.
 - Channel broadcast privat harus diotorisasi di `routes/channels.php` (hanya peserta percakapan).
 - Rate limit: login, kirim chat, upload, webhook.
@@ -70,6 +73,7 @@ php artisan test
 - Setiap fitur baru minimal punya **feature test** untuk: jalur sukses, user tanpa hak (403/404), dan validasi gagal.
 - Wajib ada test untuk: transisi status order (sah & tidak sah), race kuota checkout, otorisasi channel chat, review (1 per order, teks wajib ≤ 2★), kode pickup, webhook signature salah.
 - Integrasi diuji memakai driver fake, bukan memanggil API sungguhan.
+- Test memakai SQLite in-memory (`phpunit.xml`), tidak menyentuh database dev.
 - Jalankan `php artisan test` dan `./vendor/bin/pint --test` sebelum menyatakan selesai; laporkan hasil apa adanya.
 
 ## Cara kerja

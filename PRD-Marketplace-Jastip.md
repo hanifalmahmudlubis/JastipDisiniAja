@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| **Versi** | 1.1 (draft) — tambah review bintang, ambil di tempat/dikirim, template integrasi API |
+| **Versi** | 1.2 — disesuaikan dengan implementasi (4 Des 2026): database SQLite, grafik tanpa library, peta via tautan OSM |
 | **Tanggal** | 3 Desember 2026 |
 | **Pemilik produk** | Hanif Almahmud Lubis |
 | **Status** | Draft untuk review |
 | **Nama kerja** | *JastipKu* (placeholder, bebas diganti) |
 
 > **Jawaban singkat: bisa 100% gratis tanpa API berbayar.**
-> Laravel + MySQL + **Laravel Reverb** (websocket self-hosted) untuk chat realtime, pembayaran **transfer manual + upload bukti**, ongkir dan resi **diinput manual**, data kota dari **seeder lokal**. Yang tidak sepenuhnya gratis hanya **hosting online** yang bisa menjalankan websocket (lihat §2).
+> Laravel + **SQLite** (tanpa server database; MySQL tetap bisa) + **Laravel Reverb** (websocket self-hosted) untuk chat realtime, pembayaran **transfer manual + upload bukti**, ongkir dan resi **diinput manual**, data kota dari **seeder lokal**. Yang tidak sepenuhnya gratis hanya **hosting online** yang bisa menjalankan websocket (lihat §2).
 
 ---
 
@@ -77,19 +77,19 @@ Marketplace khusus jastip. **Penjual (jastiper)** mengumumkan **trip** ("saya ke
 |---|---|---|---|
 | Chat realtime | Pusher / Firebase (berbayar setelah kuota) | **Laravel Reverb** (websocket server, open source, jalan di server sendiri) + Laravel Echo di browser | Butuh proses yang terus berjalan (`php artisan reverb:start`) |
 | Notifikasi | Firebase Cloud Messaging, OneSignal | **Notifikasi in-app** (tabel `notifications` Laravel + broadcast via Reverb) | Push ke HP saat app ditutup **tidak** termasuk |
-| Email (opsional) | SendGrid, Mailgun | **Mailpit** saat lokal; SMTP Gmail saat online | SMTP Gmail gratis tapi ada batas harian; boleh dimatikan sama sekali |
+| Email (opsional) | SendGrid, Mailgun | Driver **log** (atau Mailpit) saat lokal; SMTP Gmail saat online; dinyalakan admin lewat pengaturan `mail_notifications` | SMTP Gmail gratis tapi ada batas harian; boleh dimatikan sama sekali |
 | Pembayaran | Midtrans / Xendit | **Transfer manual + upload bukti**, dikonfirmasi penjual | **Template driver Midtrans/Xendit sudah disiapkan** (§5.13), tinggal isi API key |
 | Ongkir & resi | RajaOngkir, Biteship, Binderbyte | **Input manual** oleh penjual (kurir, ongkir, no. resi) | **Template driver ekspedisi sudah disiapkan** (§5.13), tinggal isi API key |
 | Ambil di tempat | — | **Titik ambil** milik penjual + **kode ambil 6 digit** | Tidak butuh API sama sekali |
 | Data kota | API wilayah | **Seeder** dari dataset kode wilayah Kemendagri (file SQL/CSV publik) | Cukup tingkat provinsi + kab/kota |
-| Peta | Google Maps API | Tidak diperlukan. Kalau mau: **Leaflet + OpenStreetMap** | OSM punya kebijakan penggunaan wajar untuk tile |
+| Peta | Google Maps API | Tidak diperlukan. **Diimplementasikan:** koordinat titik ambil + tautan "Lihat di peta" ke OpenStreetMap (tanpa library peta) | OSM punya kebijakan penggunaan wajar untuk tile |
 | Login | Google OAuth | **Email + password** (Laravel Breeze) | OAuth Google sebenarnya gratis, tapi itu API — skip |
 | 2FA admin | SMS OTP (berbayar) | **TOTP** (Google Authenticator) via Laravel Fortify | Tidak butuh SMS |
 | Upload gambar | Cloudinary, S3 | **Disk lokal** (`storage/app/public`) | Backup manual |
 
 ### Batasan yang harus Anda tahu
 1. **Hosting.**
-   - Lokal (XAMPP/Laragon/Herd): **gratis total**, cukup untuk tugas akhir/demo.
+   - Lokal (`php artisan serve` + SQLite, tanpa XAMPP): **gratis total**, cukup untuk tugas akhir/demo.
    - Shared hosting murah biasanya **tidak bisa** menjalankan Reverb (tidak ada proses permanen). Solusinya: fallback **polling** setiap 3–5 detik (chat "hampir realtime").
    - VPS: realtime penuh. Beberapa cloud punya tier gratis (mis. Oracle Cloud Always Free), tapi syarat dan ketersediaannya bisa berubah, dan biasanya minta kartu kredit untuk verifikasi.
 2. **Tidak ada push notification ke HP** saat aplikasi/tab ditutup. Pengguna melihat notifikasi saat membuka aplikasi.
@@ -261,7 +261,7 @@ Fitur:
 - Checkout: pilih metode pengiriman, alamat, catatan.
 - Rincian biaya: Σ(harga estimasi × qty) + Σ(fee × qty) + ongkir (diisi penjual setelah barang dibeli, atau estimasi di awal).
 - Opsi pembayaran **DP** (fase 2): bayar fee + persentase dulu.
-- Pengurangan kuota memakai transaksi DB + `lockForUpdate` agar dua pembeli tidak mengambil kuota terakhir bersamaan.
+- Pengurangan kuota memakai transaksi DB + `lockForUpdate` agar dua pembeli tidak mengambil kuota terakhir bersamaan (di SQLite: transaksi `IMMEDIATE` yang mengunci tulis sejak awal).
 
 ### 5.6 Pembayaran manual
 - Halaman bayar menampilkan rekening penjual, total, batas waktu.
@@ -280,7 +280,7 @@ Penjual mengaktifkan metode yang tersedia per trip; pembeli memilih **satu** saa
 
 | | **Ambil di tempat (pickup)** | **Dikirim (ekspedisi)** |
 |---|---|---|
-| Disiapkan penjual | 1+ **titik ambil**: nama, alamat lengkap, kota, catatan patokan, jam operasional, (opsional) titik peta Leaflet/OSM | Kurir yang dilayani (JNE, J&T, SiCepat, dll — teks), kota asal pengiriman |
+| Disiapkan penjual | 1+ **titik ambil**: nama, alamat lengkap, kota, catatan patokan, jam operasional, (opsional) koordinat untuk tautan peta OSM | Kurir yang dilayani (JNE, J&T, SiCepat, dll — teks), kota asal pengiriman |
 | Dipilih pembeli | Titik ambil | Alamat dari buku alamat |
 | Ongkir | Rp0 | **Mode manual (sekarang):** penjual input ongkir setelah barang ditimbang, pembeli bayar sebagai penyesuaian. **Mode API (nanti):** ongkir dihitung otomatis saat checkout |
 | Setelah barang dibeli | Penjual set **jadwal siap diambil** → status `ready_for_pickup` → notifikasi ke pembeli | Penjual input kurir + no. resi (+ foto paket) → status `shipped`. **Mode API:** resi & label dibuat otomatis |
@@ -486,7 +486,7 @@ SHIPPING_ORIGIN_DEFAULT=       # kode kota/area asal default
 |---|---|---|
 | Backend | **Laravel** (versi stabil terbaru, minimal 11 karena Reverb) | Sudah Anda kuasai; Auth, Queue, Notification, Broadcasting sudah built-in |
 | PHP | 8.2+ | Syarat Laravel versi baru |
-| Database | **MySQL 8** / MariaDB | Sudah familiar |
+| Database | **SQLite** (file `database/database.sqlite`) | Tanpa XAMPP/server database; mudah dipindah. MySQL 8/MariaDB tetap didukung lewat `DB_CONNECTION` |
 | Frontend | **Blade + Livewire 3 + Alpine.js** (atau Blade + Alpine saja) | Tidak perlu SPA terpisah; Livewire mudah untuk form & polling fallback |
 | CSS | **Tailwind CSS** (bawaan Breeze) | |
 | Auth | **Laravel Breeze** (+ Fortify untuk 2FA TOTP) | Gratis, tanpa API |
@@ -494,9 +494,9 @@ SHIPPING_ORIGIN_DEFAULT=       # kode kota/area asal default
 | Queue | Driver `database` | Tanpa Redis pun jalan; Redis opsional |
 | Scheduler | `php artisan schedule:work` / cron | Tutup trip otomatis, auto-terima order |
 | Storage | Disk lokal (`public` untuk foto produk, `local`/private untuk bukti bayar & KTP) | |
-| Email | Mailpit (dev), SMTP (prod, opsional) | |
+| Email | Driver `log` (dev), SMTP (prod, opsional) | Notifikasi in-app disalin ke email bila admin menyalakan `mail_notifications` |
 | Test | PHPUnit/Pest bawaan Laravel | |
-| Dev lokal | Laragon / XAMPP / Herd | |
+| Dev lokal | `php artisan serve` (folder bebas, tidak harus `htdocs`) | |
 
 Proses yang harus berjalan di server:
 ```bash
@@ -660,7 +660,7 @@ Uang disimpan sebagai **integer rupiah** (bukan float).
 | Webhook palsu (orang lain menandai order "lunas") | Verifikasi signature/token provider, cek ulang status via API, proses idempoten, catat di `webhook_logs` |
 | Tebak kode ambil | Kode disimpan sebagai hash, maks 5 percobaan lalu terkunci |
 | API key bocor | Hanya di `.env`, tidak di database/log/panel admin, `.env` tidak di-commit |
-| Race condition kuota | Transaksi + `lockForUpdate` saat checkout |
+| Race condition kuota | Transaksi + `lockForUpdate` saat checkout (SQLite: `transaction_mode=IMMEDIATE`) |
 | Akun admin dibobol | 2FA TOTP wajib, tidak ada registrasi admin publik, audit log |
 | Data pribadi bocor | No. HP/alamat hanya tampil ke pihak order; data identitas penjual hanya admin; tidak di-log |
 | Transport | HTTPS di production (Let's Encrypt gratis); Reverb lewat `wss://` |
@@ -669,7 +669,7 @@ Uang disimpan sebagai **integer rupiah** (bukan float).
 - Halaman daftar memakai pagination dan eager loading (hindari N+1).
 - Gambar dikompres/dibatasi ukurannya saat upload.
 - Broadcast & notifikasi lewat queue agar request tidak lambat.
-- Backup database harian (`mysqldump` via cron) — gratis.
+- Backup database harian (salin `database.sqlite` / `sqlite3 .backup`, atau `mysqldump` bila memakai MySQL) via cron — gratis.
 
 ### Usability
 - Responsif mobile-first (mayoritas pembeli jastip pakai HP).
@@ -688,7 +688,7 @@ Uang disimpan sebagai **integer rupiah** (bukan float).
 |---|---|
 | **Must (MVP)** | Auth 3 role, verifikasi penjual, CRUD trip & produk, notifikasi trip baru ke follower/pelanggan kota, keranjang & order per trip, **ambil di tempat (titik ambil + kode 6 digit) & dikirim (resi manual)**, buku alamat, bayar manual + verifikasi, status order lengkap + riwayat, konfirmasi terima, **review bintang (keseluruhan + aspek, foto, balasan penjual)**, chat realtime 3 tipe, notifikasi in-app, admin: user/suspend, moderasi, laporan, audit log, rate limit login, **template integrasi payment & shipping (interface, driver manual aktif, driver API berisi TODO, kolom DB, route webhook, `.env`)** |
 | **Should** | Penyesuaian harga aktual, refund, dispute, 2FA admin, kata terlarang otomatis, bookmark, auto-close trip & auto-terima order, badge Jastiper Terpercaya |
-| **Could** | Request barang custom, DP, statistik penjual, email notifikasi, peta Leaflet titik ambil, rating penjual ke pembeli |
+| **Could** | Request barang custom, DP, statistik penjual, email notifikasi, tautan peta titik ambil, rating penjual ke pembeli |
 | **Won't (v1)** | **Mengisi** driver API (menunggu beli API), push notif HP, aplikasi Flutter, jastip luar negeri |
 
 ### Tahapan (perkiraan untuk 1 developer)
