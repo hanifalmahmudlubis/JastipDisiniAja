@@ -42,7 +42,7 @@
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach ($cards as $card)
             <a href="{{ route('seller.orders.index', ['status' => $card['status']->value]) }}"
-                class="rounded-xl border border-ink-200 bg-white p-4 transition-colors hover:border-ocean-700">
+                class="rounded-xl border border-mist-200 bg-mist-50 p-4 transition-colors hover:border-ocean-700">
                 <p class="text-sm text-ink-600">{{ $card['label'] }}</p>
                 <p class="mt-1 text-2xl font-bold tabular-nums {{ $card['count'] ? 'text-ocean-800' : 'text-ink-400' }}">{{ $card['count'] }}</p>
             </a>

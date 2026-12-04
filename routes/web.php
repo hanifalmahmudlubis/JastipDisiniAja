@@ -141,6 +141,8 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
 
     Route::resource('pickup-points', Seller\PickupPointController::class)->except('show');
 
+    Route::resource('gallery', Seller\GalleryController::class)->except('show')->parameters(['gallery' => 'gallery']);
+
     Route::get('reviews', [Seller\ReviewController::class, 'index'])->name('reviews.index');
     Route::post('reviews/{review}/reply', [Seller\ReviewController::class, 'reply'])->name('reviews.reply');
 
@@ -179,6 +181,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/seller-applications/{profile}/approve', [Admin\SellerApplicationController::class, 'approve'])->name('seller-applications.approve');
     Route::post('/seller-applications/{profile}/reject', [Admin\SellerApplicationController::class, 'reject'])->name('seller-applications.reject');
 
+    Route::resource('banners', Admin\BannerController::class)->except('show');
     Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/pickup-reset', [Admin\OrderController::class, 'resetPickup'])->name('orders.pickup-reset');

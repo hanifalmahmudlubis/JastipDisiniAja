@@ -29,7 +29,9 @@
         </div>
 
         <div class="grid content-start gap-4">
-        <x-city-art :city="$trip->destinationCity->name" class="mx-auto h-44 w-auto md:h-52" />
+        @if ($trip->cover_path || ($heroImage = $trip->galleryImages->first()))
+            <img src="{{ $trip->cover_path ? Storage::disk('public')->url($trip->cover_path) : $heroImage->url() }}" alt="{{ isset($heroImage) && $heroImage?->caption ? $heroImage->caption : 'Foto jastip' }}" class="aspect-[4/3] w-full rounded-2xl object-cover">
+        @endif
         <dl class="grid content-start gap-3 rounded-2xl bg-white p-5 text-sm">
             <div class="flex justify-between gap-4"><dt class="text-ink-500">Berangkat</dt><dd class="text-right font-semibold">{{ \App\Support\Format::date($trip->depart_date) }} – {{ \App\Support\Format::date($trip->return_date) }}</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-ink-500">Barang tiba sekitar</dt><dd class="text-right font-semibold">{{ \App\Support\Format::date($trip->estimated_arrival_date) }}</dd></div>

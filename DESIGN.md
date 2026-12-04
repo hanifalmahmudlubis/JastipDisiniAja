@@ -5,16 +5,31 @@
 
 ---
 
+> **REVISI BERLAKU — 9 "Landing jastip" (5 Des 2026):** beranda = landing page berisi katalog ala e-commerce, tapi alurnya jastip.
+> Header: logo kiri; menu (Beranda, Cari Jastip), akun, Masuk/Daftar di kanan. Konten rata kiri, lebar `max-w-7xl` (tidak serba di tengah).
+> Urutan beranda: **banner admin** (CRUD di `/admin/banners`, geser otomatis tiap 5 detik, bisa digeser manual/tombol, banner
+> bawaan bila kosong) → satu kotak cari di bawah banner → chip kota populer → jastip yang buka → barang yang bisa dititip →
+> kota tujuan (blok teks) → cara kerja (4 langkah) → ajakan jadi jastiper + angka kepercayaan.
+> **Tidak ada ilustrasi/emotikon buatan** (komponen city-art dihapus): kartu memakai foto sampul jastip atau foto galeri yang
+> dipilih penjual (`/seller/gallery`, dikaitkan ke jastip), bila tidak ada → blok warna polos berisi nama kota.
+
+> **Tambahan revisi 8 (5 Des 2026) — lebih berwarna (referensi eCommerce Gem):** tambah **biru debu** `mist` (`mist-300` #9DBBD1)
+> dan **coral lembut** `coral` (`coral-500` #F2605C) menggantikan emas. Pembagian: navy slate = teks/tombol utama/footer/panel gelap;
+> biru debu = latar hero, kotak gambar kartu, bagian galeri; coral = tombol sorot, garis menu aktif & judul seksi, hover, tab aktif;
+> beige = banner promo (digradasi dengan coral muda & biru debu). Hero = kotak navy bergaris putus-putus + tombol coral di atas
+> biru debu; "Kota tujuan" = pita navy dengan kotak gambar terang. Teks kecil beraksen memakai `coral-700`. Emas hanya bintang rating.
+> Header tanpa bar atas dan tanpa ikon cari (satu kotak cari di tengah beranda).
+>
 > **REVISI BERLAKU — 8 "Etalase" (5 Des 2026, referensi toko elektronik "Zentro"):** tata letak halaman **pembeli & penjual**
 > dirombak lebih modern + animasi; **admin** hanya disesuaikan (sidebar gelap beraksen emas). Warna slate+beige di bawah tetap,
 > ditambah aksen **emas** (`gold-500` #E8A317; teks kecil pakai `gold-700` #8F6206).
 >
-> **Pola:** ticker kata bergerak di atas (berhenti saat disorot) → header: ikon cari kiri (membuka panel cari), logo
+> **Pola:** tanpa bar info/ticker di atas dan tanpa ikon cari di header (permintaan pemilik 5 Des 2026; satu-satunya kotak cari ada di tengah beranda) → header: logo
 > `JASTIPKU` tipis berjarak lebar di tengah, akun/keranjang kanan, menu di baris kedua dengan garis bawah emas pada menu aktif →
 > hero carousel otomatis (teks "JASTIP KE / BANDUNG" naik bergiliran, gambar kota zoom halus, titik penanda emas) →
 > kotak cari mengambang → pita nama kota bergerak (huruf outline, terisi saat disorot) → judul seksi `— JASTIP YANG BUKA —`
 > bergaris emas → grid kartu (kotak abu muda, gambar zoom saat disorot, tombol bulat jadi emas) → banner promo ("MAU
-> BERANGKAT KE LUAR KOTA?" / untuk penjual "Buat jastip baru") → kartu kota tujuan → angka kepercayaan yang menghitung naik →
+> BERANGKAT KE LUAR KOTA?" / untuk penjual "Buat jastip baru") → galeri foto dari penjual (CRUD di `/seller/gallery`) → kartu kota tujuan → angka kepercayaan yang menghitung naik →
 > footer gelap. Semua gerak dimatikan oleh `prefers-reduced-motion` (carousel berhenti, marquee diam).
 >
 > **Gambar kota:** `<x-city-art>` memakai **foto** bila ada `public/images/cities/{bandung|jakarta|jogja|bali|medan|surabaya|travel}.jpg|webp|png`

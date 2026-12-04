@@ -4,10 +4,10 @@
     $label = $status instanceof \BackedEnum && method_exists($status, 'label') ? $status->label() : (string) $status;
     $color = $status instanceof \BackedEnum && method_exists($status, 'color') ? $status->color() : 'neutral';
     $palette = [
-        'success' => 'bg-sun-200 text-ocean-800 ring-sun-300',
-        'warning' => 'bg-white text-ink-900 ring-sun-400',
+        'success' => 'bg-mist-100 text-ocean-800 ring-mist-200',
+        'warning' => 'bg-coral-100 text-ink-900 ring-coral-200',
         'danger' => 'bg-bloom-50 text-bloom-700 ring-bloom-200',
-        'info' => 'bg-ocean-50 text-ocean-700 ring-ocean-200',
+        'info' => 'bg-white text-mist-700 ring-mist-200',
         'neutral' => 'bg-ink-100 text-ink-700 ring-ink-200',
     ];
 @endphp

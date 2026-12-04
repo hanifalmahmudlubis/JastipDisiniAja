@@ -64,6 +64,12 @@ class Trip extends Model
         return $this->hasMany(Order::class);
     }
 
+    /** Gambar galeri penjual yang dikaitkan ke jastip ini (terbaru dulu). */
+    public function galleryImages(): HasMany
+    {
+        return $this->hasMany(GalleryImage::class)->latest('id');
+    }
+
     public function pickupPoints(): BelongsToMany
     {
         return $this->belongsToMany(PickupPoint::class, 'trip_pickup_points');
@@ -82,7 +88,7 @@ class Trip extends Model
     /** Eager load standar untuk kartu trip (hindari N+1). */
     public function scopeWithCardData(Builder $query): Builder
     {
-        return $query->with(['originCity:id,name', 'destinationCity:id,name', 'seller:id,name,role', 'seller.sellerProfile'])
+        return $query->with(['originCity:id,name', 'destinationCity:id,name', 'seller:id,name,role', 'seller.sellerProfile', 'galleryImages'])
             ->withCount([
                 'products' => fn (Builder $q) => $q->visibleToPublic(),
                 'orders as active_orders_count' => fn (Builder $q) => $q->whereNotIn('status', [OrderStatus::Cancelled, OrderStatus::Refunded]),

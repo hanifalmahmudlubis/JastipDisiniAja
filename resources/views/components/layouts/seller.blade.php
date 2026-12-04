@@ -9,6 +9,7 @@
         ['label' => 'Ringkasan', 'icon' => 'home', 'route' => 'seller.dashboard', 'pattern' => 'seller'],
         ['label' => 'Pesanan Masuk', 'icon' => 'receipt', 'route' => 'seller.orders.index', 'pattern' => 'seller/orders*', 'badge' => $needsAction],
         ['label' => 'Jastip Saya', 'icon' => 'calendar', 'route' => 'seller.trips.index', 'pattern' => 'seller/trips*'],
+        ['label' => 'Galeri', 'icon' => 'heart', 'route' => 'seller.gallery.index', 'pattern' => 'seller/gallery*'],
         ['label' => 'Titik Ambil', 'icon' => 'map-pin', 'route' => 'seller.pickup-points.index', 'pattern' => 'seller/pickup-points*'],
         ['label' => 'Ulasan', 'icon' => 'star', 'route' => 'seller.reviews.index', 'pattern' => 'seller/reviews*'],
     ];

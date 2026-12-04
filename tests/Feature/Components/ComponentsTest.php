@@ -54,7 +54,7 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('bg-gradient', $primary);
         $this->assertStringNotContainsString('translate-y', $primary);
         $this->assertStringContainsString('h-11', $primary);
-        $this->assertStringContainsString('bg-sun-200', Blade::render('<x-button variant="accent">Ikuti</x-button>'));
+        $this->assertStringContainsString('bg-coral-500', Blade::render('<x-button variant="accent">Ikuti</x-button>'));
         $this->assertStringContainsString('bg-bloom-700', Blade::render('<x-button variant="danger">Hapus</x-button>'));
     }
 

@@ -9,7 +9,7 @@
     // Tombol pil (DESIGN.md revisi 6 "Hutan"): hijau gelap utama, garis untuk sekunder.
     $variants = [
         'primary' => 'bg-ocean-900 text-white hover:bg-ocean-700',
-        'accent' => 'bg-sun-200 text-ink-900 hover:bg-sun-300',
+        'accent' => 'bg-coral-500 text-ink-900 hover:bg-coral-400',
         'secondary' => 'bg-white text-ink-900 ring-1 ring-inset ring-ink-300 hover:ring-ink-900',
         'danger' => 'bg-bloom-700 text-white hover:bg-bloom-800',
         'ghost' => 'bg-transparent text-ink-700 hover:bg-ink-100',

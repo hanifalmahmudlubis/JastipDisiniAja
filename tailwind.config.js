@@ -36,10 +36,15 @@ export default {
                     50: '#FBF9F6', 100: '#F5F1EB', 200: '#ECE5DB', 300: '#DED4C6', 400: '#C9BBA8',
                     500: '#B09F88', 600: '#8F7E68', 700: '#6E604E', 800: '#4F4538', 900: '#342D25',
                 },
-                // Emas — garis bawah menu aktif, garis judul seksi, tombol sorot (teks di atasnya: ink-900).
-                // Untuk TEKS kecil pakai gold-700 (kontras ≥ 4.5:1 di atas putih).
-                gold: {
-                    300: '#F6CB74', 400: '#F2B33D', 500: '#E8A317', 600: '#B7770A', 700: '#8F6206',
+                // Coral lembut — garis bawah menu aktif, garis judul seksi, tombol sorot (teks di atasnya: ink-900).
+                // Untuk TEKS kecil pakai coral-700 (kontras ≥ 4.5:1 di atas putih).
+                coral: {
+                    100: '#FDE3E1', 200: '#FAC4C0', 300: '#F7A29D', 400: '#F4807A', 500: '#F2605C', 600: '#D6443F', 700: '#B23A36',
+                },
+                // Biru debu (referensi 3 + 4) — latar hero, kotak gambar kartu, bagian bernuansa lembut.
+                mist: {
+                    50: '#F3F7FA', 100: '#E6EEF4', 200: '#CFDFEA', 300: '#9DBBD1', 400: '#7FA3BE',
+                    500: '#5F88A7', 600: '#4A7090', 700: '#3A5B78', 800: '#2A4560', 900: '#1B3045',
                 },
                 // Merah redup — hanya error & aksi berbahaya.
                 bloom: {

@@ -21,6 +21,7 @@
         'Data' => [
             ['label' => 'Users', 'icon' => 'users', 'route' => 'admin.users.index', 'pattern' => 'admin/users*'],
             ['label' => 'Pesanan', 'icon' => 'receipt', 'route' => 'admin.orders.index', 'pattern' => 'admin/orders*'],
+            ['label' => 'Banner Beranda', 'icon' => 'home', 'route' => 'admin.banners.index', 'pattern' => 'admin/banners*'],
             ['label' => 'Master Data', 'icon' => 'adjustments', 'route' => 'admin.master.categories.index', 'pattern' => 'admin/master*'],
         ],
         'Sistem' => [
@@ -41,7 +42,7 @@
             <x-icon name="bars-3" label="Buka menu admin" />
         </button>
         <x-logo class="text-lg" />
-        <span class="ml-auto text-[0.65rem] font-medium tracking-[0.3em] text-gold-700">ADMIN</span>
+        <span class="ml-auto text-[0.65rem] font-medium tracking-[0.3em] text-coral-700">ADMIN</span>
     </header>
 
     <div x-show="drawer" x-cloak class="fixed inset-0 z-40 bg-ocean-900/50 lg:hidden" x-on:click="drawer = false"></div>
@@ -51,7 +52,7 @@
         <div class="mb-8 flex items-center justify-between">
             <a href="{{ route('admin.dashboard') }}" class="block">
                 <x-logo class="text-lg text-white" />
-                <span class="mt-1 block text-[0.62rem] font-medium tracking-[0.3em] text-gold-400">ADMIN</span>
+                <span class="mt-1 block text-[0.62rem] font-medium tracking-[0.3em] text-coral-400">ADMIN</span>
             </a>
             <button type="button" x-on:click="drawer = false" class="grid size-11 place-items-center rounded-lg text-white hover:bg-white/10 lg:hidden">
                 <x-icon name="x-mark" label="Tutup menu" />
@@ -68,11 +69,11 @@
                             @php($active = request()->is($item['pattern']))
                             <li>
                                 <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
-                                    class="flex h-10 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition-colors {{ $active ? 'border-gold-500 bg-white/10 text-white' : 'border-transparent text-ink-300 hover:bg-white/5 hover:text-white' }}">
-                                    <x-icon :name="$item['icon']" class="size-5 {{ $active ? 'text-gold-400' : 'text-ink-400' }}" />
+                                    class="flex h-10 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition-colors {{ $active ? 'border-coral-500 bg-white/10 text-white' : 'border-transparent text-ink-300 hover:bg-white/5 hover:text-white' }}">
+                                    <x-icon :name="$item['icon']" class="size-5 {{ $active ? 'text-coral-400' : 'text-ink-400' }}" />
                                     <span class="flex-1">{{ $item['label'] }}</span>
                                     @if (! empty($item['badge']))
-                                        <span class="rounded-full bg-gold-500 px-2 text-xs font-bold text-ink-900">{{ $item['badge'] }}</span>
+                                        <span class="rounded-full bg-coral-500 px-2 text-xs font-bold text-ink-900">{{ $item['badge'] }}</span>
                                     @endif
                                 </a>
                             </li>

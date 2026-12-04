@@ -1,178 +1,168 @@
 @php
     $role = auth()->user()?->isAdmin() ? 'admin' : (auth()->user()?->isSeller() ? 'seller' : (auth()->check() ? 'buyer' : 'guest'));
-
-    // Slide hero dari jastip yang paling cepat tutup; bila belum ada jastip, satu slide umum.
-    $slides = $closingSoon->take(3)->map(fn ($t) => [
-        'line1' => 'JASTIP KE',
-        'line2' => mb_strtoupper(\App\Support\Palette::shortCity($t->destinationCity?->name)),
-        'meta' => \App\Support\Format::date($t->depart_date).' – '.\App\Support\Format::date($t->return_date).' · dari '.\App\Support\Palette::shortCity($t->originCity?->name).' · '.($t->seller?->sellerProfile?->shop_name ?? $t->seller?->name),
-        'href' => route('trips.show', $t),
-        'cta' => 'Titip sekarang',
-        'city' => $t->destinationCity?->name,
-    ])->values();
-    if ($slides->isEmpty()) {
-        $slides = collect([[
-            'line1' => 'TITIP OLEH-OLEH', 'line2' => 'DARI KOTA LAIN',
-            'meta' => 'Jastiper diperiksa admin · uang langsung ke jastiper',
-            'href' => route('trips.index'), 'cta' => 'Lihat semua jastip', 'city' => null,
-        ]]);
-    }
-
-    $gridClass = fn (int $n) => match (true) {
-        $n <= 1 => 'mx-auto max-w-sm grid-cols-1',
-        $n === 2 => 'mx-auto max-w-2xl grid-cols-1 sm:grid-cols-2',
-        $n === 3 => 'mx-auto max-w-4xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-        default => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
-    };
     $carousel = $closingSoon->merge($latest)->unique('id')->values()->take(8);
-    $words = $popularCities->isNotEmpty()
-        ? $popularCities->map(fn ($c) => \App\Support\Palette::shortCity($c->name))->all()
-        : ['Bandung', 'Yogyakarta', 'Denpasar', 'Jakarta', 'Medan', 'Surabaya'];
+    $steps = [
+        ['title' => 'Pilih jastip', 'text' => 'Cari jastiper yang sedang berangkat ke kota tujuanmu.'],
+        ['title' => 'Titip & bayar', 'text' => 'Masukkan barang ke keranjang, transfer langsung ke jastiper.'],
+        ['title' => 'Jastiper belanja', 'text' => 'Struk diunggah; harga aktual & ongkir dikonfirmasi dulu.'],
+        ['title' => 'Barang tiba', 'text' => 'Ambil di titik ambil atau terima lewat kurir, lalu beri ulasan.'],
+    ];
 @endphp
 <x-app-layout title="Beranda">
     <h1 class="sr-only">JastipKu — titip oleh-oleh dari kota mana saja</h1>
 
-    {{-- Hero carousel: teks naik bergiliran saat slide berganti, gambar kota zoom halus --}}
-    <section aria-label="Jastip pilihan" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink-100 via-sun-100 to-ink-200"
-        x-data="{ i: 0, n: {{ $slides->count() }}, timer: null,
-            go(k) { this.i = (k + this.n) % this.n; this.restart(); },
-            restart() { clearInterval(this.timer); if (this.n > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.timer = setInterval(() => this.i = (this.i + 1) % this.n, 6500); } } }"
-        x-init="restart()" x-on:mouseenter="clearInterval(timer)" x-on:mouseleave="restart()">
-        @foreach ($slides as $idx => $slide)
-            <div x-show="i === {{ $idx }}" @if ($idx > 0) x-cloak @endif x-transition.opacity.duration.500ms class="grid min-h-[31rem] items-center gap-4 md:grid-cols-[1fr_1.05fr]" aria-roledescription="slide" aria-label="{{ $idx + 1 }} dari {{ $slides->count() }}">
-                <div class="px-7 pb-2 pt-12 md:px-14 md:py-16">
-                    <p class="animate-rise font-display text-3xl font-light tracking-[0.22em] text-ink-800 md:text-5xl">{{ $slide['line1'] }}</p>
-                    <p class="animate-rise font-display text-5xl font-medium tracking-[0.14em] text-ink-900 [animation-delay:140ms] md:text-7xl">{{ $slide['line2'] }}</p>
-                    <span class="mt-6 block h-0.5 w-20 animate-rise bg-gold-500 [animation-delay:280ms]" aria-hidden="true"></span>
-                    <p class="mt-5 max-w-md animate-rise text-sm text-ink-700 [animation-delay:380ms] md:text-base">{{ $slide['meta'] }}</p>
-                    <a href="{{ $slide['href'] }}" class="group mt-8 inline-flex h-12 animate-rise items-center gap-3 bg-ocean-900 px-7 text-sm font-semibold text-white transition-colors [animation-delay:480ms] hover:bg-ocean-700">
-                        {{ $slide['cta'] }}
-                        <x-icon name="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    </a>
-                </div>
-                <div class="relative mx-5 mb-12 h-64 overflow-hidden rounded-2xl bg-white/60 md:m-6 md:h-[26rem]">
-                    <x-city-art :city="$slide['city']" class="size-full animate-zoom" />
-                </div>
-            </div>
-        @endforeach
-
-        @if ($slides->count() > 1)
-            <div class="absolute inset-x-0 bottom-5 flex items-center justify-center gap-2" role="tablist" aria-label="Pilih slide">
-                @foreach ($slides as $idx => $slide)
-                    <button type="button" role="tab" x-on:click="go({{ $idx }})" :aria-selected="i === {{ $idx }}" aria-label="Slide {{ $idx + 1 }}"
-                        class="h-2 rounded-full transition-all duration-300" :class="i === {{ $idx }} ? 'w-7 bg-gold-500' : 'w-2 bg-ink-400 hover:bg-ink-500'"></button>
+    {{-- Banner admin: geser otomatis tiap 5 detik + bisa digeser manual (sentuh/tombol) --}}
+    @if ($banners->isNotEmpty())
+        <section aria-label="Promo dan pengumuman" class="group/banner relative"
+            x-data="{ i: 0, n: {{ $banners->count() }}, timer: null,
+                w() { return this.$refs.track.clientWidth },
+                go(k) { this.i = (k + this.n) % this.n; this.$refs.track.scrollTo({ left: this.i * this.w(), behavior: 'smooth' }) },
+                start() { this.stop(); if (this.n > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.timer = setInterval(() => this.go(this.i + 1), 5000) } },
+                stop() { clearInterval(this.timer) },
+                sync() { this.i = Math.round(this.$refs.track.scrollLeft / this.w()) } }"
+            x-init="start()" x-on:mouseenter="stop()" x-on:mouseleave="start()" x-on:focusin="stop()" x-on:focusout="start()">
+            <div x-ref="track" x-on:scroll.debounce.120ms="sync()" x-on:touchstart.passive="stop()" x-on:touchend.passive="start()"
+                class="flex snap-x snap-mandatory overflow-x-auto rounded-3xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                @foreach ($banners as $idx => $banner)
+                    @php($tag = $banner->link_url ? 'a' : 'div')
+                    <{{ $tag }} @if ($banner->link_url) href="{{ $banner->link_url }}" @endif
+                        class="relative block aspect-[16/9] w-full shrink-0 snap-center bg-mist-100 sm:aspect-[8/3]"
+                        aria-roledescription="slide" aria-label="{{ $idx + 1 }} dari {{ $banners->count() }}{{ $banner->title ? ': '.$banner->title : '' }}">
+                        <img src="{{ $banner->url() }}" alt="{{ $banner->title ?: 'Banner promo' }}" class="size-full object-cover" @if ($idx > 0) loading="lazy" @endif>
+                    </{{ $tag }}>
                 @endforeach
             </div>
-        @endif
-    </section>
 
-    {{-- Pencarian mengambang di tepi bawah hero --}}
-    <div class="relative z-10 mx-auto -mt-7 max-w-2xl px-2">
-        <form action="{{ route('trips.index') }}" method="GET" role="search" class="flex h-14 items-center rounded-full border border-ink-200 bg-white pl-6 pr-1.5 shadow-[0_10px_30px_rgba(6,20,27,0.08)]">
-            <label for="hero-q" class="sr-only">Cari kota tujuan atau barang</label>
-            <input id="hero-q" name="q" type="search" placeholder="Cari kota tujuan atau barang, mis. bakpia"
-                class="h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-sm placeholder:text-ink-500 focus:ring-0">
-            <button class="grid size-11 place-items-center rounded-full bg-gold-500 text-ink-900 transition-colors hover:bg-gold-400"><x-icon name="magnifying-glass" label="Cari" class="size-5" /></button>
-        </form>
-    </div>
-
-    {{-- Pita nama kota yang bergerak (berhenti saat disorot) --}}
-    <div class="mt-12 overflow-hidden border-y border-ink-200 py-5" aria-hidden="true">
-        <div class="flex w-max animate-marquee hover:[animation-play-state:paused]">
-            @foreach ([1, 2] as $copy)
-                <div class="flex shrink-0 items-center">
-                    @foreach (array_merge($words, $words, $words) as $word)
-                        <span class="flex items-center gap-10 px-5">
-                            <span class="font-display text-4xl font-extrabold uppercase text-transparent transition-colors duration-300 [-webkit-text-stroke:1.5px_#CCD0CF] hover:text-ink-900 hover:[-webkit-text-stroke-color:#06141B] md:text-6xl">{{ $word }}</span>
-                            <span class="text-2xl text-gold-500">✦</span>
-                        </span>
+            @if ($banners->count() > 1)
+                <button type="button" x-on:click="go(i - 1)" class="absolute left-3 top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-md transition-opacity hover:bg-ink-50 sm:grid md:opacity-0 md:group-hover/banner:opacity-100 md:focus:opacity-100" aria-label="Banner sebelumnya">
+                    <x-icon name="arrow-left" class="size-4" />
+                </button>
+                <button type="button" x-on:click="go(i + 1)" class="absolute right-3 top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-md transition-opacity hover:bg-ink-50 sm:grid md:opacity-0 md:group-hover/banner:opacity-100 md:focus:opacity-100" aria-label="Banner berikutnya">
+                    <x-icon name="arrow-right" class="size-4" />
+                </button>
+                <div class="absolute bottom-3 left-5 flex gap-1.5" role="tablist" aria-label="Pilih banner">
+                    @foreach ($banners as $idx => $banner)
+                        <button type="button" role="tab" x-on:click="go({{ $idx }})" :aria-selected="i === {{ $idx }}" aria-label="Banner {{ $idx + 1 }}"
+                            class="h-1.5 rounded-full transition-all duration-300" :class="i === {{ $idx }} ? 'w-6 bg-white' : 'w-1.5 bg-white/60'"></button>
                     @endforeach
                 </div>
+            @endif
+        </section>
+    @else
+        {{-- Banner bawaan selama admin belum mengunggah banner --}}
+        <section class="flex min-h-[15rem] flex-col justify-center rounded-3xl bg-ocean-800 px-7 py-10 text-white md:px-12">
+            <p class="max-w-xl font-display text-3xl font-bold leading-tight md:text-5xl">Titip oleh-oleh dari kota mana saja</p>
+            <p class="mt-3 max-w-lg text-mist-100">Jastiper yang sedang berangkat siap membelikan barang titipanmu. Bayar langsung ke mereka, pantau sampai tiba.</p>
+            <a href="{{ route('trips.index') }}" class="mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-coral-500 px-6 text-sm font-semibold text-ink-900 hover:bg-coral-400">
+                Cari jastip <x-icon name="arrow-right" class="size-4" />
+            </a>
+        </section>
+    @endif
+
+    {{-- Satu-satunya kotak cari, di bawah banner --}}
+    <form action="{{ route('trips.index') }}" method="GET" role="search" class="mt-5 flex h-14 items-center rounded-full border border-ink-300 bg-white pl-5 pr-1.5 focus-within:border-ink-900">
+        <x-icon name="magnifying-glass" class="size-5 text-ink-500" />
+        <label for="home-q" class="sr-only">Cari kota tujuan atau barang</label>
+        <input id="home-q" name="q" type="search" placeholder="Cari kota tujuan atau barang, mis. bakpia Jogja"
+            class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm placeholder:text-ink-500 focus:ring-0">
+        <button class="h-11 rounded-full bg-ocean-900 px-6 text-sm font-semibold text-white hover:bg-ocean-700">Cari</button>
+    </form>
+
+    @if ($popularCities->isNotEmpty())
+        <nav class="mt-4 flex flex-wrap items-center gap-2" aria-label="Kota tujuan populer">
+            <span class="text-sm text-ink-500">Populer:</span>
+            @foreach ($popularCities as $city)
+                <a href="{{ route('trips.index', ['city' => $city->id]) }}" class="rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-sm text-ink-800 transition-colors hover:border-coral-500 hover:text-coral-700">{{ \App\Support\Palette::shortCity($city->name) }}</a>
             @endforeach
-        </div>
-    </div>
+        </nav>
+    @endif
 
     @if ($carousel->isEmpty())
         <x-empty-state icon="map-pin" title="Belum ada jastip yang buka"
-            description="Jastip dari para jastiper muncul di sini begitu mereka mengumumkan perjalanan." class="mt-14" />
+            description="Jastip dari para jastiper muncul di sini begitu mereka mengumumkan perjalanan." class="mt-12" />
     @else
-        <section class="mt-16" aria-labelledby="jastip-buka">
-            <x-section-title id="jastip-buka">Jastip yang buka</x-section-title>
-            <p class="mx-auto mt-3 max-w-md text-center text-sm text-ink-500">Yang paling cepat tutup ada di depan.</p>
-            <div class="mt-10 grid gap-x-5 gap-y-12 {{ $gridClass($carousel->count()) }}">
+        <section class="mt-12" aria-labelledby="jastip-buka">
+            <div class="mb-5 flex items-end justify-between gap-4">
+                <div>
+                    <h2 id="jastip-buka" class="text-2xl font-bold">Jastip yang sedang buka</h2>
+                    <p class="text-sm text-ink-500">Yang paling cepat tutup ada di depan.</p>
+                </div>
+                <a href="{{ route('trips.index') }}" class="shrink-0 text-sm font-semibold text-coral-700 hover:underline">Lihat semua</a>
+            </div>
+            <div class="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($carousel as $trip)
                     <x-trip-card :trip="$trip" />
                 @endforeach
             </div>
-            <div class="mt-12 text-center">
-                <x-button :href="route('trips.index')" variant="secondary">Lihat semua jastip</x-button>
-            </div>
         </section>
     @endif
 
-    {{-- Banner promo (gaya "New Collection" di referensi) — isi menyesuaikan role --}}
-    @if ($role !== 'admin')
-        <section class="mt-20 overflow-hidden rounded-3xl bg-gradient-to-br from-sun-100 via-ink-100 to-ink-200">
-            <div class="grid items-center md:grid-cols-2">
-                <div class="px-7 py-12 md:px-14">
-                    <p class="font-display text-3xl font-light tracking-[0.2em] text-ink-800 md:text-4xl">{{ $role === 'seller' ? 'PUNYA RENCANA' : 'MAU BERANGKAT' }}</p>
-                    <p class="font-display text-3xl font-medium tracking-[0.2em] text-ink-900 md:text-4xl">{{ $role === 'seller' ? 'PERJALANAN?' : 'KE LUAR KOTA?' }}</p>
-                    <span class="mt-5 block h-0.5 w-16 bg-gold-500" aria-hidden="true"></span>
-                    <p class="mt-4 max-w-md text-ink-700">
-                        {{ $role === 'seller' ? 'Umumkan jastip barumu, tambahkan barang titipan, lalu publikasikan supaya pembeli bisa menitip.' : 'Buka jastip untuk perjalananmu. Pengajuan diperiksa admin dulu supaya pembeli percaya.' }}
-                    </p>
-                    <a href="{{ $role === 'seller' ? route('seller.trips.create') : (auth()->check() ? route('seller.apply') : route('register', ['as' => 'seller'])) }}"
-                        class="group mt-7 inline-flex h-12 items-center gap-3 bg-ocean-900 px-7 text-sm font-semibold text-white transition-colors hover:bg-ocean-700">
-                        {{ $role === 'seller' ? 'Buat jastip baru' : 'Ajukan jadi jastiper' }}
-                        <x-icon name="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    </a>
+    @if ($products->isNotEmpty())
+        <section class="mt-14" aria-labelledby="barang-titipan">
+            <div class="mb-5 flex items-end justify-between gap-4">
+                <div>
+                    <h2 id="barang-titipan" class="text-2xl font-bold">Barang yang bisa dititip</h2>
+                    <p class="text-sm text-ink-500">Dari jastip yang masih menerima pesanan. Harga adalah estimasi + fee jastip.</p>
                 </div>
-                <div class="px-7 pb-10 md:p-10">
-                    <x-city-art :city="null" class="mx-auto h-56 w-full md:h-72" />
-                </div>
+                <a href="{{ route('trips.index') }}" class="shrink-0 text-sm font-semibold text-coral-700 hover:underline">Cari barang</a>
+            </div>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                @foreach ($products as $product)
+                    <x-product-card :product="$product" />
+                @endforeach
             </div>
         </section>
     @endif
 
     @if ($popularCities->isNotEmpty())
-        <section class="mt-20" aria-labelledby="kota-tujuan">
-            <x-section-title id="kota-tujuan">Kota tujuan</x-section-title>
-            <div class="mt-10 grid gap-x-5 gap-y-10 {{ $gridClass($popularCities->take(4)->count()) }}">
-                @foreach ($popularCities->take(4) as $city)
-                    <a href="{{ route('trips.index', ['city' => $city->id]) }}" class="group">
-                        <div class="aspect-[4/5] overflow-hidden rounded-2xl bg-ink-100">
-                            <x-city-art :city="$city->name" class="size-full transition-transform duration-700 ease-out group-hover:scale-105" />
-                        </div>
-                        <div class="mt-4 flex items-end justify-between gap-3">
-                            <div>
-                                <p class="font-display text-lg font-semibold uppercase tracking-[0.12em]">{{ \App\Support\Palette::shortCity($city->name) }}</p>
-                                <p class="text-sm text-ink-500">{{ $city->open_trips }} jastip sedang buka</p>
-                            </div>
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full border border-ink-300 transition-colors duration-300 group-hover:border-gold-500 group-hover:bg-gold-500"><x-icon name="arrow-right" class="size-4" /></span>
-                        </div>
+        <section class="mt-14" aria-labelledby="kota-tujuan">
+            <h2 id="kota-tujuan" class="mb-5 text-2xl font-bold">Kota tujuan</h2>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                @foreach ($popularCities->take(6) as $city)
+                    <a href="{{ route('trips.index', ['city' => $city->id]) }}" class="group rounded-2xl bg-mist-100 p-5 transition-colors hover:bg-ocean-800 hover:text-white">
+                        <p class="font-display text-lg font-bold">{{ \App\Support\Palette::shortCity($city->name) }}</p>
+                        <p class="mt-1 text-sm text-ink-600 group-hover:text-mist-200">{{ $city->open_trips }} jastip buka</p>
                     </a>
                 @endforeach
             </div>
         </section>
     @endif
 
-    {{-- Angka kepercayaan nyata; angka menghitung naik saat terlihat --}}
-    @if ($trust['sellers'] > 0)
-        <section class="mt-20 grid gap-10 border-t border-ink-200 pt-14 text-center md:grid-cols-3" aria-label="Kepercayaan">
-            @foreach ([['value' => $trust['sellers'], 'label' => 'jastiper terverifikasi'], ['value' => $trust['completed'], 'label' => 'pesanan selesai']] as $stat)
-                <div x-data="{ n: 0, t: {{ (int) $stat['value'] }},
-                    run() { const s = performance.now(), d = 1400; const f = (x) => { const p = Math.min(1, (x - s) / d); this.n = Math.round(this.t * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }"
-                    x-intersect.once="run()">
-                    <p class="font-display text-6xl font-light tabular-nums text-ink-900"><span x-text="n.toLocaleString('id-ID')">{{ number_format($stat['value'], 0, ',', '.') }}</span></p>
-                    <span class="mx-auto mt-3 block h-0.5 w-10 bg-gold-500" aria-hidden="true"></span>
-                    <p class="mt-3 text-sm text-ink-600">{{ $stat['label'] }}</p>
-                </div>
+    <section class="mt-14 rounded-3xl bg-mist-50 p-6 md:p-10" aria-labelledby="cara-kerja">
+        <h2 id="cara-kerja" class="text-2xl font-bold">Cara kerja jastip</h2>
+        <p class="text-sm text-ink-500">Bukan jual beli biasa: barang dibelikan jastiper saat mereka berada di kota tujuan.</p>
+        <ol class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($steps as $n => $step)
+                <li>
+                    <span class="grid size-9 place-items-center rounded-full bg-ocean-900 text-sm font-bold text-white">{{ $n + 1 }}</span>
+                    <p class="mt-3 font-semibold">{{ $step['title'] }}</p>
+                    <p class="text-sm text-ink-600">{{ $step['text'] }}</p>
+                </li>
             @endforeach
-            <div>
-                <p class="font-display text-6xl font-light tabular-nums text-ink-900">{{ $trust['rating'] > 0 ? number_format($trust['rating'], 1) : '—' }}</p>
-                <span class="mx-auto mt-3 block h-0.5 w-10 bg-gold-500" aria-hidden="true"></span>
-                <p class="mt-3 text-sm text-ink-600"><span class="text-[#E5A100]">★★★★★</span> rata-rata ulasan</p>
-            </div>
-        </section>
-    @endif
+        </ol>
+    </section>
+
+    <div class="mt-14 grid gap-5 md:grid-cols-[1.4fr_1fr]">
+        @if ($role !== 'admin')
+            <section class="flex flex-col justify-between gap-6 rounded-3xl bg-ocean-900 p-7 text-white md:p-10">
+                <div>
+                    <h2 class="text-2xl font-bold">{{ $role === 'seller' ? 'Punya rencana perjalanan?' : 'Mau berangkat ke luar kota?' }}</h2>
+                    <p class="mt-2 max-w-lg text-mist-100">
+                        {{ $role === 'seller' ? 'Umumkan jastip baru, tambahkan barang titipan, lalu publikasikan supaya pembeli bisa menitip.' : 'Buka jastip untuk perjalananmu dan dapatkan fee dari setiap barang. Pengajuan diperiksa admin dulu.' }}
+                    </p>
+                </div>
+                <a href="{{ $role === 'seller' ? route('seller.trips.create') : (auth()->check() ? route('seller.apply') : route('register', ['as' => 'seller'])) }}"
+                    class="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-coral-500 px-6 text-sm font-semibold text-ink-900 hover:bg-coral-400">
+                    {{ $role === 'seller' ? 'Buat jastip baru' : 'Ajukan jadi jastiper' }} <x-icon name="arrow-right" class="size-4" />
+                </a>
+            </section>
+        @endif
+        @if ($trust['sellers'] > 0)
+            <section class="grid grid-cols-3 content-center gap-4 rounded-3xl border border-ink-200 p-7 md:p-10 {{ $role === 'admin' ? 'md:col-span-2' : '' }}" aria-label="Kepercayaan">
+                <div><p class="font-display text-3xl font-bold">{{ number_format($trust['sellers'], 0, ',', '.') }}</p><p class="text-sm text-ink-600">jastiper terverifikasi</p></div>
+                <div><p class="font-display text-3xl font-bold">{{ number_format($trust['completed'], 0, ',', '.') }}</p><p class="text-sm text-ink-600">pesanan selesai</p></div>
+                <div><p class="font-display text-3xl font-bold">{{ $trust['rating'] > 0 ? number_format($trust['rating'], 1) : '—' }}</p><p class="text-sm text-ink-600"><span class="text-[#E5A100]">★</span> rata-rata ulasan</p></div>
+            </section>
+        @endif
+    </div>
 </x-app-layout>

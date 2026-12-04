@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
+use App\Enums\TripStatus;
 use App\Enums\VerificationStatus;
+use App\Models\Banner;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\SellerProfile;
 use App\Services\TripCatalog;
 use Illuminate\View\View;
@@ -19,6 +22,11 @@ class HomeController extends Controller
             'closingSoon' => $catalog->closingSoon(),
             'latest' => $catalog->latest(),
             'popularCities' => $catalog->popularDestinations(),
+            'banners' => Banner::query()->active()->get(),
+            // Barang dari jastip yang masih menerima pesanan (gaya katalog e-commerce).
+            'products' => Product::query()->visibleToPublic()
+                ->whereHas('trip', fn ($q) => $q->where('status', TripStatus::Open)->where('close_order_at', '>', now()))
+                ->with('images')->latest('id')->limit(10)->get(),
             // Angka kepercayaan nyata untuk widget hero (bukan angka karangan).
             'trust' => [
                 'sellers' => (clone $sellers)->count(),

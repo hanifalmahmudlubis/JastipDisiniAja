@@ -84,6 +84,11 @@ class User extends Authenticatable
         return $this->belongsTo(City::class);
     }
 
+    public function galleryImages(): HasMany
+    {
+        return $this->hasMany(GalleryImage::class, 'seller_id');
+    }
+
     /** Trip milik user sebagai penjual. */
     public function trips(): HasMany
     {

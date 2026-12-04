@@ -34,7 +34,7 @@ class AdminSmokeTest extends TestCase
             '/admin/moderation', '/admin/moderation?tab=products', '/admin/moderation?tab=trips', '/admin/moderation?tab=reviews&hidden=1',
             '/admin/reports', '/admin/reports?status=resolved', '/admin/disputes', '/admin/disputes?status=decided', '/admin/support',
             '/admin/master/categories', '/admin/master/banned-words', '/admin/master/cities?q=a', '/admin/settings',
-            '/admin/audit-logs', '/admin/login-logs', '/admin/integrations', '/admin/seller-applications',
+            '/admin/audit-logs', '/admin/login-logs', '/admin/integrations', '/admin/banners', '/admin/banners/create', '/admin/seller-applications',
         ];
 
         $this->actingAs($admin);

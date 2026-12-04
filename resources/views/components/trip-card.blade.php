@@ -1,7 +1,7 @@
 @props(['trip'])
 {{--
-    Kartu jastip gaya kartu produk toko modern (DESIGN.md revisi 8 "Etalase"):
-    kotak abu muda berisi gambar kota (zoom halus saat disorot), judul tebal, tanggal, tombol bulat.
+    Kartu jastip. Gambar = foto sampul jastip, atau foto galeri yang dipilih penjual untuk jastip ini;
+    bila belum ada, blok warna polos berisi nama kota (tanpa ilustrasi).
 --}}
 @php
     $origin = \App\Support\Palette::shortCity($trip->originCity?->name);
@@ -11,13 +11,17 @@
     $profile = $trip->seller?->sellerProfile;
     $slotsLeft = $trip->quota_orders ? max(0, $trip->quota_orders - ($trip->active_orders_count ?? 0)) : null;
     $meta = ($trip->products_count ?? $trip->products()->count()).' barang'.($slotsLeft !== null ? ", sisa {$slotsLeft} slot" : '');
+    $galleryImage = $trip->relationLoaded('galleryImages') ? $trip->galleryImages->first() : $trip->galleryImages()->first();
+    $photo = $trip->cover_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($trip->cover_path) : $galleryImage?->url();
 @endphp
 <a href="{{ route('trips.show', $trip) }}" {{ $attributes->merge(['class' => 'group flex flex-col']) }}>
-    <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ink-100">
-        @if ($trip->cover_path)
-            <img src="{{ Storage::disk('public')->url($trip->cover_path) }}" alt="" loading="lazy" class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+    <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-mist-100">
+        @if ($photo)
+            <img src="{{ $photo }}" alt="{{ $galleryImage?->caption ?: 'Foto jastip ke '.$destination }}" loading="lazy" class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
         @else
-            <x-city-art :city="$trip->destinationCity?->name" class="size-full pt-9 transition-transform duration-700 ease-out group-hover:scale-105" />
+            <div class="flex size-full items-end p-5">
+                <p class="font-display text-3xl font-bold leading-none text-ocean-800">{{ $destination }}</p>
+            </div>
         @endif
         <div class="absolute left-3 top-3">
             @if ($trip->status === \App\Enums\TripStatus::Open)
@@ -28,21 +32,16 @@
         </div>
     </div>
 
-    <div class="flex flex-1 flex-col pt-4">
-        <p class="text-sm text-ink-500">{{ $origin }} <span class="text-gold-600">→</span> {{ $destination }}</p>
-        <p class="mt-0.5 line-clamp-2 font-semibold leading-snug text-ink-900">{{ $trip->title }}</p>
+    <div class="flex flex-1 flex-col pt-3">
+        <p class="text-sm text-ink-500">{{ $origin }} ke {{ $destination }}</p>
+        <p class="mt-0.5 line-clamp-2 font-semibold leading-snug text-ink-900 group-hover:text-coral-700">{{ $trip->title }}</p>
         <p class="mt-1 truncate text-sm text-ink-500">
             {{ $profile?->shop_name ?? $trip->seller?->name }}
-            @if ($profile?->rating_count) <span class="text-ink-700">★ {{ number_format((float) $profile->rating_avg, 1) }}</span> @endif
+            @if ($profile?->rating_count) <span class="text-ink-700"><span class="text-[#E5A100]">★</span> {{ number_format((float) $profile->rating_avg, 1) }}</span> @endif
         </p>
-        <div class="mt-auto flex items-end justify-between gap-3 pt-3">
-            <div>
-                <p class="font-bold text-gold-700">{{ $dates }}</p>
-                <p class="text-xs {{ $slotsLeft !== null && $slotsLeft <= 3 ? 'text-bloom-700' : 'text-ink-500' }}">{{ $meta }}</p>
-            </div>
-            <span class="grid size-10 shrink-0 place-items-center rounded-full border border-ink-300 text-ink-900 transition-colors duration-300 group-hover:border-gold-500 group-hover:bg-gold-500" aria-hidden="true">
-                <x-icon name="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-            </span>
+        <div class="mt-auto pt-2">
+            <p class="font-bold text-coral-700">{{ $dates }}</p>
+            <p class="text-xs {{ $slotsLeft !== null && $slotsLeft <= 3 ? 'text-bloom-700' : 'text-ink-500' }}">{{ $meta }}</p>
         </div>
     </div>
     <span class="sr-only">Jastip dari {{ $origin }} ke {{ $destination }}</span>

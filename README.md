@@ -60,6 +60,7 @@ Semua alamat relatif terhadap `APP_URL` (lokal: `http://127.0.0.1:8000`). Rute y
 | `/seller` | Ringkasan |
 | `/seller/trips`, `/seller/trips/create` | Kelola trip |
 | `/seller/pickup-points` | Titik ambil |
+| `/seller/gallery` | Galeri gambar (tambah/ubah/hapus) yang tampil di beranda pembeli |
 | `/seller/orders`, `/seller/orders/{order}` | Pesanan masuk |
 | `/seller/reviews` | Ulasan & balasan |
 
