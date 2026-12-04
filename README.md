@@ -1,0 +1,111 @@
+# JastipKu — Marketplace Jasa Titip
+
+Marketplace jastip: **jastiper** mengumumkan trip ("saya ke Bandung 10–14 Jan"), membuka daftar barang titipan,
+**pembeli** memesan, transfer langsung ke jastiper, lalu memantau status sampai barang diterima.
+Semua komunikasi lewat chat realtime. **Admin** memverifikasi penjual, memoderasi, dan menengahi sengketa.
+
+Dokumen sumber: [PRD](PRD-Marketplace-Jastip.md) · [Desain UI](DESIGN.md) ·
+[Keputusan teknis](docs/superpowers/specs/2026-12-03-jastipku-design.md) · rencana per sprint di `docs/superpowers/plans/`.
+
+## Fitur utama
+
+- **Pembeli:** katalog trip & pencarian, keranjang per trip, checkout dengan kuota aman (row lock), transfer manual + unggah bukti,
+  tagihan tambahan (harga aktual/ongkir) yang bisa ditolak per barang, kode ambil 6 digit, ulasan dengan foto,
+  request barang custom, follow jastiper & langganan kota, bookmark trip.
+- **Penjual:** pengajuan & verifikasi, kelola trip/produk/titik ambil, verifikasi pembayaran, unggah struk, kirim/serah terima,
+  refund, balas ulasan, statistik toko, badge *Jastiper Terpercaya*, menilai pembeli.
+- **Admin:** 2FA wajib, dashboard, kelola user (tangguhkan/blokir/paksa logout/reset password/ubah role), verifikasi penjual,
+  moderasi, laporan, keputusan sengketa, inbox bantuan, master data, pengaturan & mode maintenance, audit log, log login, status integrasi.
+- **Realtime:** chat & notifikasi lewat Laravel Reverb, dengan fallback polling.
+- **Integrasi siap pasang:** driver Midtrans/Xendit/RajaOngkir/Biteship berupa template; default `manual` (tanpa biaya API).
+
+## Stack
+
+Laravel 13 · PHP ≥ 8.3 · MySQL 8 / MariaDB ≥ 10.4 · Blade + Livewire 3 + Alpine.js · Tailwind CSS 3 ·
+Breeze (auth) + Fortify (TOTP 2FA admin) · Reverb + Echo · queue `database`.
+
+## Menjalankan di lokal
+
+Prasyarat: PHP 8.3+ (ekstensi `pdo_mysql`, `gd`, `intl`, `zip`), Composer, Node 20+, MySQL/MariaDB.
+
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan reverb:install   # bila REVERB_APP_KEY/SECRET di .env masih kosong
+```
+
+Atur koneksi database di `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), lalu:
+
+```bash
+php artisan migrate --seed            # tabel + data master (kota, kategori, pengaturan)
+php artisan db:seed --class=DemoSeeder # opsional: akun & transaksi contoh (JANGAN di production)
+php artisan storage:link
+```
+
+Jalankan semua proses (masing-masing di terminal sendiri):
+
+```bash
+php artisan serve          # http://127.0.0.1:8000
+npm run dev                # Vite (aset)
+php artisan reverb:start   # websocket chat & notifikasi
+php artisan queue:work     # notifikasi & email
+php artisan schedule:work  # batal otomatis, auto-terima, pengingat, statistik penjual
+```
+
+### Akun demo (setelah `DemoSeeder`)
+
+| Peran | Email | Password |
+|---|---|---|
+| Admin | admin@jastipku.test | `password` |
+| Penjual | rina@jastipku.test, bayu@jastipku.test, sari@jastipku.test | `password` |
+| Pembeli | hanif@jastipku.test, putri@jastipku.test, … | `password` |
+
+Admin **wajib** menyiapkan 2FA (Google Authenticator/Aegis/1Password) saat pertama membuka `/admin`.
+Admin produksi dibuat lewat `php artisan jastip:make-admin email@domain.com` (password diminta tersembunyi).
+
+## Test & kualitas
+
+```bash
+php artisan test              # feature test (butuh database test, lihat phpunit.xml: jastipku_testing)
+./vendor/bin/pint --test      # gaya kode
+npm run build                 # pastikan aset bisa di-build
+```
+
+Test mencakup transisi status order (sah & tidak sah), race kuota checkout, otorisasi channel chat, review,
+kode ambil, webhook dengan signature salah, 2FA admin, paksa logout, sengketa, laporan, dan hapus akun.
+
+## Deploy ke VPS (Ubuntu + Nginx)
+
+1. Pasang PHP 8.3-FPM (+ ekstensi di atas), Nginx, MySQL 8, Node 20, Composer, Supervisor.
+2. Clone repo ke `/var/www/jastipku`, lalu:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
+   cp .env.example .env && php artisan key:generate
+   # isi .env: APP_ENV=production, APP_DEBUG=false, APP_URL=https://domainmu, DB_*, MAIL_*, REVERB_*
+   php artisan migrate --force --seed
+   php artisan storage:link
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   php artisan jastip:make-admin admin@domainmu
+   ```
+3. Hak akses: `chown -R www-data:www-data storage bootstrap/cache`.
+4. Nginx: root ke `public/`, `try_files $uri $uri/ /index.php?$query_string;`, HTTPS lewat Certbot.
+   Teruskan `/app` (websocket Reverb) ke `127.0.0.1:8080` dengan header `Upgrade`/`Connection`.
+5. Supervisor menjalankan `php artisan queue:work --tries=3`, `php artisan reverb:start`;
+   cron: `* * * * * cd /var/www/jastipku && php artisan schedule:run >> /dev/null 2>&1`.
+6. Setelah update kode: `git pull && composer install --no-dev -o && npm ci && npm run build && php artisan migrate --force && php artisan optimize && php artisan queue:restart`.
+
+## Integrasi pembayaran & ongkir
+
+Driver dipilih lewat `PAYMENT_DRIVER` (`manual` | `midtrans` | `xendit`) dan `SHIPPING_DRIVER` (`manual` | `rajaongkir` | `biteship`).
+API key **hanya** di `.env`. Driver API masih berupa template yang melempar `IntegrationNotConfiguredException` sampai key diisi
+dan TODO di kelasnya dilengkapi (`app/Services/Payment`, `app/Services/Shipping`). Webhook: `POST /webhooks/{payment|shipping}/{provider}`
+— diverifikasi signature, idempoten, dicatat di `webhook_logs` (lihat menu Admin → Integrasi).
+
+## Keamanan (ringkas)
+
+Otorisasi lewat Policy (anti-IDOR) · file privat (bukti bayar, KTP/selfie, bukti laporan) disajikan lewat controller ber-Policy ·
+kode ambil disimpan sebagai hash, maks 5 percobaan · rate limit login, chat, upload, webhook, laporan · audit log aksi admin ·
+2FA wajib admin · data pribadi tidak masuk log · hapus akun menganonimkan data (UU PDP).
