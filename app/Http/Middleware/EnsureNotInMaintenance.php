@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureNotInMaintenance
 {
-    private const ALWAYS_OPEN = ['login', 'logout', 'webhooks/*', 'admin/2fa/*', 'up'];
+    private const ALWAYS_OPEN = ['login', 'logout', 'webhooks/*', 'up'];
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -41,7 +41,7 @@ class MakeAdmin extends Command
         ]);
         $user->forceFill(['role' => UserRole::Admin, 'email_verified_at' => now()])->save();
 
-        $this->info("Admin {$email} dibuat. Aktifkan 2FA saat login pertama.");
+        $this->info("Admin {$email} dibuat. Silakan login di /login.");
 
         return self::SUCCESS;
     }

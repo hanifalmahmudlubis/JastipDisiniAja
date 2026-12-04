@@ -84,7 +84,7 @@ Marketplace khusus jastip. **Penjual (jastiper)** mengumumkan **trip** ("saya ke
 | Data kota | API wilayah | **Seeder** dari dataset kode wilayah Kemendagri (file SQL/CSV publik) | Cukup tingkat provinsi + kab/kota |
 | Peta | Google Maps API | Tidak diperlukan. **Diimplementasikan:** koordinat titik ambil + tautan "Lihat di peta" ke OpenStreetMap (tanpa library peta) | OSM punya kebijakan penggunaan wajar untuk tile |
 | Login | Google OAuth | **Email + password** (Laravel Breeze) | OAuth Google sebenarnya gratis, tapi itu API — skip |
-| 2FA admin | SMS OTP (berbayar) | **TOTP** (Google Authenticator) via Laravel Fortify | Tidak butuh SMS |
+| 2FA admin | SMS OTP (berbayar) | **Tidak dipakai** (2FA admin dihapus 4 Des 2026 atas keputusan pemilik) | Admin cukup password kuat + rate limit login + audit log |
 | Upload gambar | Cloudinary, S3 | **Disk lokal** (`storage/app/public`) | Backup manual |
 
 ### Batasan yang harus Anda tahu
@@ -209,7 +209,7 @@ Aturan penting:
 - Verifikasi email (opsional, bisa dinonaktifkan di pengaturan).
 - Profil: foto, bio, kota domisili, rekening bank (khusus penjual, untuk menerima transfer).
 - Ganti password; daftar sesi aktif + "logout dari semua perangkat".
-- 2FA TOTP **wajib untuk admin**, opsional untuk penjual.
+- ~~2FA TOTP wajib untuk admin~~ — 2FA admin dihapus 4 Des 2026 atas keputusan pemilik. Admin hanya dibuat lewat command, tanpa registrasi publik.
 - Akun di-suspend tidak bisa login; tampil pesan alasan + tanggal berakhir.
 
 ### 5.2 Pengajuan & verifikasi penjual
@@ -367,7 +367,7 @@ Event yang memicu notifikasi (lonceng + badge, realtime via Reverb):
 - Rate limit login (mis. 5 percobaan/menit per IP+email) dan lockout sementara.
 - Log login (IP, user-agent, waktu, berhasil/gagal); deteksi banyak gagal.
 - **Audit log** semua aksi admin dan perubahan penting (status order, verifikasi, ban).
-- 2FA wajib untuk admin.
+- ~~2FA wajib untuk admin~~ (2FA admin dihapus 4 Des 2026 atas keputusan pemilik).
 - Pengaturan: batas ukuran upload, batas waktu bayar/auto-terima/komplain, aktif/nonaktif registrasi penjual, mode maintenance.
 
 **Master data**: kategori, kota (import dari seeder), bank.
@@ -489,7 +489,7 @@ SHIPPING_ORIGIN_DEFAULT=       # kode kota/area asal default
 | Database | **SQLite** (file `database/database.sqlite`) | Tanpa XAMPP/server database; mudah dipindah. MySQL 8/MariaDB tetap didukung lewat `DB_CONNECTION` |
 | Frontend | **Blade + Livewire 3 + Alpine.js** (atau Blade + Alpine saja) | Tidak perlu SPA terpisah; Livewire mudah untuk form & polling fallback |
 | CSS | **Tailwind CSS** (bawaan Breeze) | |
-| Auth | **Laravel Breeze** (+ Fortify untuk 2FA TOTP) | Gratis, tanpa API |
+| Auth | **Laravel Breeze** | Gratis, tanpa API (Fortify/2FA tidak dipakai) |
 | Realtime | **Laravel Reverb** + **Laravel Echo** + `pusher-js` | `pusher-js` hanya library klien protokol, **bukan** layanan Pusher berbayar |
 | Queue | Driver `database` | Tanpa Redis pun jalan; Redis opsional |
 | Scheduler | `php artisan schedule:work` / cron | Tutup trip otomatis, auto-terima order |
@@ -615,7 +615,7 @@ Uang disimpan sebagai **integer rupiah** (bukan float).
 | CRUD titik ambil | `/seller/pickup-points` |
 | Serah terima pickup (input kode 6 digit) | aksi di `/seller/orders/{order}` |
 
-### Admin (auth + role admin + 2FA)
+### Admin (auth + role admin)
 | Halaman | Route |
 |---|---|
 | Dashboard | `/admin` |
@@ -661,7 +661,7 @@ Uang disimpan sebagai **integer rupiah** (bukan float).
 | Tebak kode ambil | Kode disimpan sebagai hash, maks 5 percobaan lalu terkunci |
 | API key bocor | Hanya di `.env`, tidak di database/log/panel admin, `.env` tidak di-commit |
 | Race condition kuota | Transaksi + `lockForUpdate` saat checkout (SQLite: `transaction_mode=IMMEDIATE`) |
-| Akun admin dibobol | 2FA TOTP wajib, tidak ada registrasi admin publik, audit log |
+| Akun admin dibobol | Password kuat, rate limit login, tidak ada registrasi admin publik, audit log (2FA tidak dipakai — risiko diterima pemilik) |
 | Data pribadi bocor | No. HP/alamat hanya tampil ke pihak order; data identitas penjual hanya admin; tidak di-log |
 | Transport | HTTPS di production (Let's Encrypt gratis); Reverb lewat `wss://` |
 
@@ -687,7 +687,7 @@ Uang disimpan sebagai **integer rupiah** (bukan float).
 | Prioritas | Fitur |
 |---|---|
 | **Must (MVP)** | Auth 3 role, verifikasi penjual, CRUD trip & produk, notifikasi trip baru ke follower/pelanggan kota, keranjang & order per trip, **ambil di tempat (titik ambil + kode 6 digit) & dikirim (resi manual)**, buku alamat, bayar manual + verifikasi, status order lengkap + riwayat, konfirmasi terima, **review bintang (keseluruhan + aspek, foto, balasan penjual)**, chat realtime 3 tipe, notifikasi in-app, admin: user/suspend, moderasi, laporan, audit log, rate limit login, **template integrasi payment & shipping (interface, driver manual aktif, driver API berisi TODO, kolom DB, route webhook, `.env`)** |
-| **Should** | Penyesuaian harga aktual, refund, dispute, 2FA admin, kata terlarang otomatis, bookmark, auto-close trip & auto-terima order, badge Jastiper Terpercaya |
+| **Should** | Penyesuaian harga aktual, refund, dispute, kata terlarang otomatis, bookmark, auto-close trip & auto-terima order, badge Jastiper Terpercaya |
 | **Could** | Request barang custom, DP, statistik penjual, email notifikasi, tautan peta titik ambil, rating penjual ke pembeli |
 | **Won't (v1)** | **Mengisi** driver API (menunggu beli API), push notif HP, aplikasi Flutter, jastip luar negeri |
 
@@ -700,7 +700,7 @@ Uang disimpan sebagai **integer rupiah** (bukan float).
 | 4 | Reverb + Echo, chat (3 tipe), notifikasi in-app, follow & langganan kota | Chat realtime + notif trip baru |
 | 5 | Struk, penyesuaian harga, **interface `ShippingProvider` + `ManualShippingProvider`**, kirim (resi) & pickup (kode 6 digit), konfirmasi terima, scheduler, **review bintang** | Order sampai `completed` + ulasan |
 | 5b | **Template driver API** (Midtrans, Xendit, RajaOngkir, Biteship), route webhook, `webhook_logs`, halaman admin Integrasi, test dengan driver fake | Ganti driver di `.env` tanpa ubah kode lain |
-| 6 | Admin: user, moderasi, laporan, dispute, audit log, rate limit, 2FA | Admin bisa mengelola |
+| 6 | Admin: user, moderasi, laporan, dispute, audit log, rate limit | Admin bisa mengelola |
 | 7 | Hardening keamanan, test, perbaikan UI, deploy | Siap demo/rilis |
 
 Estimasi durasi per sprint (1–2 minggu) sangat bergantung pada waktu yang Anda punya — anggap ini urutan, bukan janji jadwal.

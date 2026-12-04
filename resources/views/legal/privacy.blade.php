@@ -36,7 +36,7 @@
 
         <section class="space-y-2">
             <h2 class="text-lg font-bold">Keamanan</h2>
-            <p>Kami memakai koneksi terenkripsi, password yang di-hash, kode ambil yang disimpan sebagai hash, verifikasi 2 langkah untuk admin, dan pembatasan percobaan login.</p>
+            <p>Kami memakai koneksi terenkripsi, password yang di-hash, kode ambil yang disimpan sebagai hash, audit log aksi admin, dan pembatasan percobaan login.</p>
         </section>
 
         <p>Lihat juga <a href="{{ route('legal.terms') }}" class="font-semibold text-teal-700 underline">Syarat &amp; Ketentuan</a>.</p>

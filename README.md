@@ -14,7 +14,7 @@ Dokumen sumber: [PRD](PRD-Marketplace-Jastip.md) · [Desain UI](DESIGN.md) ·
   request barang custom, follow jastiper & langganan kota, bookmark trip.
 - **Penjual:** pengajuan & verifikasi, kelola trip/produk/titik ambil, verifikasi pembayaran, unggah struk, kirim/serah terima,
   refund, balas ulasan, statistik toko, badge *Jastiper Terpercaya*, menilai pembeli.
-- **Admin:** 2FA wajib, dashboard, kelola user (tangguhkan/blokir/paksa logout/reset password/ubah role), verifikasi penjual,
+- **Admin:** dashboard, kelola user (tangguhkan/blokir/paksa logout/reset password/ubah role), verifikasi penjual,
   moderasi, laporan, keputusan sengketa, inbox bantuan, master data, pengaturan & mode maintenance, audit log, log login, status integrasi.
 - **Realtime:** chat & notifikasi lewat Laravel Reverb, dengan fallback polling.
 - **Integrasi siap pasang:** driver Midtrans/Xendit/RajaOngkir/Biteship berupa template; default `manual` (tanpa biaya API).
@@ -22,7 +22,7 @@ Dokumen sumber: [PRD](PRD-Marketplace-Jastip.md) · [Desain UI](DESIGN.md) ·
 ## Stack
 
 Laravel 13 · PHP ≥ 8.3 · **SQLite** (bisa diganti MySQL/MariaDB) · Blade + Livewire 3 + Alpine.js · Tailwind CSS 3 ·
-Breeze (auth) + Fortify (TOTP 2FA admin) · Reverb + Echo · queue `database`.
+Breeze (auth) · Reverb + Echo · queue `database`.
 
 ## URL web
 
@@ -67,11 +67,10 @@ Semua alamat relatif terhadap `APP_URL` (lokal: `http://127.0.0.1:8000`). Rute y
 | `/seller/reviews` | Ulasan & balasan |
 | `/seller/stats` | Statistik toko |
 
-### Admin (login + 2FA)
+### Admin (login sebagai admin)
 | URL | Keterangan |
 |---|---|
 | `/admin` | Dashboard |
-| `/admin/2fa/setup`, `/admin/2fa/challenge` | Setup & verifikasi 2FA |
 | `/admin/users` | Kelola user |
 | `/admin/seller-applications` | Verifikasi penjual |
 | `/admin/orders` | Pesanan |
@@ -129,7 +128,6 @@ php artisan schedule:work  # batal otomatis, auto-terima, pengingat, statistik p
 | Penjual | rina@jastipku.test, bayu@jastipku.test, sari@jastipku.test | `password` |
 | Pembeli | hanif@jastipku.test, putri@jastipku.test, … | `password` |
 
-Admin **wajib** menyiapkan 2FA (Google Authenticator/Aegis/1Password) saat pertama membuka `/admin`.
 Admin produksi dibuat lewat `php artisan jastip:make-admin email@domain.com` (password diminta tersembunyi).
 
 ## Test & kualitas
@@ -141,7 +139,7 @@ npm run build                 # pastikan aset bisa di-build
 ```
 
 Test mencakup transisi status order (sah & tidak sah), race kuota checkout, otorisasi channel chat, review,
-kode ambil, webhook dengan signature salah, 2FA admin, paksa logout, sengketa, laporan, dan hapus akun.
+kode ambil, webhook dengan signature salah, paksa logout, sengketa, laporan, dan hapus akun.
 
 ## Deploy ke VPS (Ubuntu + Nginx)
 
@@ -186,4 +184,4 @@ dan TODO di kelasnya dilengkapi (`app/Services/Payment`, `app/Services/Shipping`
 
 Otorisasi lewat Policy (anti-IDOR) · file privat (bukti bayar, KTP/selfie, bukti laporan) disajikan lewat controller ber-Policy ·
 kode ambil disimpan sebagai hash, maks 5 percobaan · rate limit login, chat, upload, webhook, laporan · audit log aksi admin ·
-2FA wajib admin · data pribadi tidak masuk log · hapus akun menganonimkan data (UU PDP).
+admin tanpa registrasi publik (dibuat lewat command) · data pribadi tidak masuk log · hapus akun menganonimkan data (UU PDP).

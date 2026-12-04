@@ -1,7 +1,6 @@
 <?php
 
 use App\Exceptions\DomainRuleException;
-use App\Http\Middleware\EnsureAdminTwoFactor;
 use App\Http\Middleware\EnsureNotInMaintenance;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -20,7 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureRole::class,
-            'admin.2fa' => EnsureAdminTwoFactor::class,
         ]);
 
         $middleware->web(append: [

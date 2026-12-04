@@ -8,7 +8,6 @@
             <h1 class="text-xl font-bold md:text-2xl">Dashboard</h1>
             <p class="text-sm text-stone-600">Ringkasan platform per {{ \App\Support\Format::datetime(now()) }}.</p>
         </div>
-        <x-button :href="route('admin.2fa.recovery')" variant="ghost" size="sm"><x-icon name="shield-check" class="size-4" /> Recovery code 2FA</x-button>
     </header>
 
     <section aria-label="Angka utama" class="stagger grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">

@@ -51,7 +51,7 @@ class DemoSeeder extends Seeder
         $this->call([CitySeeder::class, CategorySeeder::class, SettingSeeder::class]);
 
         DB::transaction(function () {
-            User::factory()->adminWithoutTwoFactor()->create([
+            User::factory()->admin()->create([
                 'name' => 'Admin JastipKu', 'email' => 'admin@jastipku.test', 'password' => self::PASSWORD,
             ]);
 
@@ -140,7 +140,6 @@ class DemoSeeder extends Seeder
             $sellers->each(fn ($seller) => app(SellerStatsService::class)->recalculate($seller->sellerProfile));
 
             $this->command?->info('Data demo siap. Login: admin@jastipku.test / rina@jastipku.test / hanif@jastipku.test — password: '.self::PASSWORD);
-            $this->command?->warn('Admin wajib menyiapkan 2FA (aplikasi authenticator) saat pertama masuk /admin.');
         });
     }
 

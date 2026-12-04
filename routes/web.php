@@ -164,76 +164,66 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
 | Admin
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    // 2FA wajib (PRD §5.12): halaman setup & tantangan berada di luar middleware admin.2fa.
-    Route::get('/2fa/setup', [Admin\TwoFactorController::class, 'setup'])->name('2fa.setup');
-    Route::post('/2fa/setup', [Admin\TwoFactorController::class, 'confirm'])->name('2fa.confirm');
-    Route::get('/2fa/challenge', [Admin\TwoFactorController::class, 'challenge'])->name('2fa.challenge');
-    Route::post('/2fa/challenge', [Admin\TwoFactorController::class, 'verify'])->name('2fa.verify');
+    Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
-    Route::middleware('admin.2fa')->group(function () {
-        Route::get('/', Admin\DashboardController::class)->name('dashboard');
-        Route::get('/2fa/recovery-codes', [Admin\TwoFactorController::class, 'recovery'])->name('2fa.recovery');
-        Route::post('/2fa/recovery-codes', [Admin\TwoFactorController::class, 'regenerate'])->name('2fa.regenerate');
+    Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
+    Route::post('/users/{user}/suspend', [Admin\UserController::class, 'suspend'])->name('users.suspend');
+    Route::post('/users/{user}/ban', [Admin\UserController::class, 'ban'])->name('users.ban');
+    Route::post('/users/{user}/activate', [Admin\UserController::class, 'activate'])->name('users.activate');
+    Route::post('/users/{user}/force-logout', [Admin\UserController::class, 'forceLogout'])->name('users.force-logout');
+    Route::post('/users/{user}/reset-password', [Admin\UserController::class, 'resetPassword'])->middleware('throttle:5,1')->name('users.reset-password');
+    Route::post('/users/{user}/role', [Admin\UserController::class, 'changeRole'])->name('users.role');
 
-        Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
-        Route::get('/users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
-        Route::post('/users/{user}/suspend', [Admin\UserController::class, 'suspend'])->name('users.suspend');
-        Route::post('/users/{user}/ban', [Admin\UserController::class, 'ban'])->name('users.ban');
-        Route::post('/users/{user}/activate', [Admin\UserController::class, 'activate'])->name('users.activate');
-        Route::post('/users/{user}/force-logout', [Admin\UserController::class, 'forceLogout'])->name('users.force-logout');
-        Route::post('/users/{user}/reset-password', [Admin\UserController::class, 'resetPassword'])->middleware('throttle:5,1')->name('users.reset-password');
-        Route::post('/users/{user}/role', [Admin\UserController::class, 'changeRole'])->name('users.role');
+    Route::get('/seller-applications', [Admin\SellerApplicationController::class, 'index'])->name('seller-applications.index');
+    Route::get('/seller-applications/{profile}', [Admin\SellerApplicationController::class, 'show'])->name('seller-applications.show');
+    Route::post('/seller-applications/{profile}/approve', [Admin\SellerApplicationController::class, 'approve'])->name('seller-applications.approve');
+    Route::post('/seller-applications/{profile}/reject', [Admin\SellerApplicationController::class, 'reject'])->name('seller-applications.reject');
 
-        Route::get('/seller-applications', [Admin\SellerApplicationController::class, 'index'])->name('seller-applications.index');
-        Route::get('/seller-applications/{profile}', [Admin\SellerApplicationController::class, 'show'])->name('seller-applications.show');
-        Route::post('/seller-applications/{profile}/approve', [Admin\SellerApplicationController::class, 'approve'])->name('seller-applications.approve');
-        Route::post('/seller-applications/{profile}/reject', [Admin\SellerApplicationController::class, 'reject'])->name('seller-applications.reject');
+    Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/pickup-reset', [Admin\OrderController::class, 'resetPickup'])->name('orders.pickup-reset');
 
-        Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
-        Route::get('/orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
-        Route::post('/orders/{order}/pickup-reset', [Admin\OrderController::class, 'resetPickup'])->name('orders.pickup-reset');
+    Route::get('/moderation', [Admin\ModerationController::class, 'index'])->name('moderation.index');
+    Route::post('/trips/{trip}/hide', [Admin\TripModerationController::class, 'hide'])->name('trips.hide');
+    Route::post('/trips/{trip}/unhide', [Admin\TripModerationController::class, 'unhide'])->name('trips.unhide');
+    Route::post('/products/{product}/approve', [Admin\ModerationController::class, 'approveProduct'])->name('products.approve');
+    Route::post('/products/{product}/hide', [Admin\ModerationController::class, 'hideProduct'])->name('products.hide');
+    Route::post('/products/{product}/unhide', [Admin\ModerationController::class, 'unhideProduct'])->name('products.unhide');
+    Route::post('/reviews/{review}/hide', [Admin\ModerationController::class, 'hideReview'])->name('reviews.hide');
+    Route::post('/reviews/{review}/unhide', [Admin\ModerationController::class, 'unhideReview'])->name('reviews.unhide');
 
-        Route::get('/moderation', [Admin\ModerationController::class, 'index'])->name('moderation.index');
-        Route::post('/trips/{trip}/hide', [Admin\TripModerationController::class, 'hide'])->name('trips.hide');
-        Route::post('/trips/{trip}/unhide', [Admin\TripModerationController::class, 'unhide'])->name('trips.unhide');
-        Route::post('/products/{product}/approve', [Admin\ModerationController::class, 'approveProduct'])->name('products.approve');
-        Route::post('/products/{product}/hide', [Admin\ModerationController::class, 'hideProduct'])->name('products.hide');
-        Route::post('/products/{product}/unhide', [Admin\ModerationController::class, 'unhideProduct'])->name('products.unhide');
-        Route::post('/reviews/{review}/hide', [Admin\ModerationController::class, 'hideReview'])->name('reviews.hide');
-        Route::post('/reviews/{review}/unhide', [Admin\ModerationController::class, 'unhideReview'])->name('reviews.unhide');
+    Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/{report}', [Admin\ReportController::class, 'show'])->name('reports.show');
+    Route::post('/reports/{report}', [Admin\ReportController::class, 'update'])->name('reports.update');
 
-        Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/{report}', [Admin\ReportController::class, 'show'])->name('reports.show');
-        Route::post('/reports/{report}', [Admin\ReportController::class, 'update'])->name('reports.update');
+    Route::get('/disputes', [Admin\DisputeController::class, 'index'])->name('disputes.index');
+    Route::get('/disputes/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');
+    Route::post('/disputes/{dispute}/review', [Admin\DisputeController::class, 'review'])->name('disputes.review');
+    Route::post('/disputes/{dispute}/decide', [Admin\DisputeController::class, 'decide'])->name('disputes.decide');
 
-        Route::get('/disputes', [Admin\DisputeController::class, 'index'])->name('disputes.index');
-        Route::get('/disputes/{dispute}', [Admin\DisputeController::class, 'show'])->name('disputes.show');
-        Route::post('/disputes/{dispute}/review', [Admin\DisputeController::class, 'review'])->name('disputes.review');
-        Route::post('/disputes/{dispute}/decide', [Admin\DisputeController::class, 'decide'])->name('disputes.decide');
+    Route::get('/support', [Admin\SupportController::class, 'index'])->name('support.index');
+    Route::post('/support/{conversation}/close', [Admin\SupportController::class, 'close'])->name('support.close');
+    Route::post('/support/{conversation}/reopen', [Admin\SupportController::class, 'reopen'])->name('support.reopen');
 
-        Route::get('/support', [Admin\SupportController::class, 'index'])->name('support.index');
-        Route::post('/support/{conversation}/close', [Admin\SupportController::class, 'close'])->name('support.close');
-        Route::post('/support/{conversation}/reopen', [Admin\SupportController::class, 'reopen'])->name('support.reopen');
-
-        Route::prefix('master')->name('master.')->group(function () {
-            Route::get('/categories', [Admin\MasterDataController::class, 'categories'])->name('categories.index');
-            Route::post('/categories', [Admin\MasterDataController::class, 'storeCategory'])->name('categories.store');
-            Route::put('/categories/{category}', [Admin\MasterDataController::class, 'updateCategory'])->name('categories.update');
-            Route::delete('/categories/{category}', [Admin\MasterDataController::class, 'destroyCategory'])->name('categories.destroy');
-            Route::get('/banned-words', [Admin\MasterDataController::class, 'bannedWords'])->name('banned-words.index');
-            Route::post('/banned-words', [Admin\MasterDataController::class, 'storeBannedWord'])->name('banned-words.store');
-            Route::delete('/banned-words/{bannedWord}', [Admin\MasterDataController::class, 'destroyBannedWord'])->name('banned-words.destroy');
-            Route::get('/cities', [Admin\MasterDataController::class, 'cities'])->name('cities.index');
-        });
-
-        Route::get('/settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
-        Route::put('/settings', [Admin\SettingController::class, 'update'])->name('settings.update');
-
-        Route::get('/audit-logs', [Admin\LogController::class, 'audit'])->name('audit-logs.index');
-        Route::get('/login-logs', [Admin\LogController::class, 'logins'])->name('login-logs.index');
-
-        Route::get('/integrations', Admin\IntegrationController::class)->name('integrations');
+    Route::prefix('master')->name('master.')->group(function () {
+        Route::get('/categories', [Admin\MasterDataController::class, 'categories'])->name('categories.index');
+        Route::post('/categories', [Admin\MasterDataController::class, 'storeCategory'])->name('categories.store');
+        Route::put('/categories/{category}', [Admin\MasterDataController::class, 'updateCategory'])->name('categories.update');
+        Route::delete('/categories/{category}', [Admin\MasterDataController::class, 'destroyCategory'])->name('categories.destroy');
+        Route::get('/banned-words', [Admin\MasterDataController::class, 'bannedWords'])->name('banned-words.index');
+        Route::post('/banned-words', [Admin\MasterDataController::class, 'storeBannedWord'])->name('banned-words.store');
+        Route::delete('/banned-words/{bannedWord}', [Admin\MasterDataController::class, 'destroyBannedWord'])->name('banned-words.destroy');
+        Route::get('/cities', [Admin\MasterDataController::class, 'cities'])->name('cities.index');
     });
+
+    Route::get('/settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+
+    Route::get('/audit-logs', [Admin\LogController::class, 'audit'])->name('audit-logs.index');
+    Route::get('/login-logs', [Admin\LogController::class, 'logins'])->name('login-logs.index');
+
+    Route::get('/integrations', Admin\IntegrationController::class)->name('integrations');
 });
 
 require __DIR__.'/auth.php';

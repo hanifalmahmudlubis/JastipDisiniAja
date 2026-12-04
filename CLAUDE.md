@@ -13,7 +13,7 @@ Jika kode bertentangan dengan dokumen, tanyakan dulu — jangan diam-diam memili
 ## Stack (jangan diganti tanpa persetujuan)
 - Laravel 13 · PHP ≥ 8.3 · **SQLite** (file `database/database.sqlite`, tanpa XAMPP/MySQL; disetujui pemilik 4 Des 2026) · Blade + Livewire 3 + Alpine.js · Tailwind CSS 3
   - MySQL/MariaDB tetap didukung dengan `DB_CONNECTION=mysql` (contoh: `OrderCodeGenerator` punya jalur untuk keduanya). Kode baru harus jalan di **keduanya** — hindari SQL khusus satu driver.
-- Auth: Laravel Breeze (+ Fortify 2FA untuk admin)
+- Auth: Laravel Breeze saja (2FA admin dihapus 4 Des 2026 atas keputusan pemilik; Fortify tidak dipakai). Admin dilindungi password, rate limit login, dan audit log.
 - Realtime: Laravel Reverb + Laravel Echo; fallback polling Livewire
 - Queue `database`, storage disk lokal (`public` + private `local`)
 - **Tidak boleh** menambah layanan/API berbayar. Dependency baru harus dijelaskan alasannya dan disetujui dulu.

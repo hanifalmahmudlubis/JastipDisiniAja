@@ -62,11 +62,11 @@ Dokumen ini **tidak mengulang** PRD. Ia mencatat (1) keputusan cara membangun, (
 Semua butir di bagian ini adalah **keputusan builder** kecuali ditandai lain.
 
 ### 5.1 Fondasi
-- Laravel 13 + Breeze (Blade) + Livewire 3.8 + Alpine (bundel Livewire) + Tailwind; Fortify **hanya** untuk fitur 2FA (route login/register tetap milik Breeze).
+- Laravel 13 + Breeze (Blade) + Livewire 3.8 + Alpine (bundel Livewire) + Tailwind; Fortify sempat dipakai untuk 2FA admin lalu **dilepas** (2FA admin dihapus 4 Des 2026 atas keputusan pemilik).
 - **Test DB:** SQLite in-memory (sama dengan driver dev sejak 4 Des 2026; sebelumnya MariaDB `jastipku_testing`). Test runner = PHPUnit bawaan.
 - **Ikon:** komponen Blade SVG inline (`<x-icon name="...">`) berisi path Heroicons (MIT) — tidak menambah package.
 - **Kompres gambar:** `ImageService` memakai ext GD (sudah ada) — resize sisi terpanjang 1600px, JPEG/WebP kualitas 80. Tidak menambah package.
-- **Dependency JS baru** (semua gratis, MIT/BSD): `laravel-echo`, `pusher-js` (klien protokol saja). (`chart.js` dan `leaflet` akhirnya **tidak** dipakai: grafik = SVG sendiri, peta = tautan OSM.) Dependency PHP baru: `laravel/reverb`, `laravel/fortify`, `livewire/livewire`. Tidak ada yang lain tanpa persetujuan.
+- **Dependency JS baru** (semua gratis, MIT/BSD): `laravel-echo`, `pusher-js` (klien protokol saja). (`chart.js` dan `leaflet` akhirnya **tidak** dipakai: grafik = SVG sendiri, peta = tautan OSM.) Dependency PHP baru: `laravel/reverb`, `livewire/livewire` (`laravel/fortify` sudah dilepas). Tidak ada yang lain tanpa persetujuan.
 - Enum PHP di `app/Enums`: `UserRole`, `UserStatus`, `VerificationStatus`, `TripStatus`, `ProductStatus`, `OrderStatus`, `FulfillmentMethod`, `PaymentType`, `PaymentStatus`, `ConversationType`, `ReportStatus`, `DisputeStatus`, dll. Label UI & warna badge diambil dari enum (`label()`, `color()`) sesuai DESIGN.md §4.
 - Waktu disimpan UTC (`APP_TIMEZONE=UTC`), ditampilkan `Asia/Jakarta` lewat helper/`Carbon::setTimezone` di presenter.
 - Teks UI di `lang/id`, locale default `id`.
@@ -148,7 +148,7 @@ CLAUDE.md: kode **disimpan sebagai hash**; PRD/DESIGN: kode **ditampilkan** di h
 - Ban penjual → trip `open` miliknya disembunyikan, order aktif ditandai untuk ditinjau admin (tampil di dashboard admin).
 - **Hapus akun (UU PDP)** — tambahan: user bisa meminta hapus akun bila tidak ada order aktif; data pribadi dianonimkan (nama "Pengguna dihapus", email/HP/alamat/dokumen dihapus), order & ulasan tetap untuk integritas data. Halaman **Syarat & Ketentuan** dan **Kebijakan Privasi** (statis) dibuat.
 - Admin membaca chat hanya untuk percakapan yang dilaporkan / terkait dispute; setiap akses tercatat di `audit_logs`.
-- Admin dibuat lewat seeder/command `php artisan jastip:make-admin`; 2FA TOTP wajib sebelum masuk area admin.
+- Admin dibuat lewat seeder/command `php artisan jastip:make-admin`; tanpa 2FA (2FA admin dihapus 4 Des 2026 atas keputusan pemilik).
 
 ### 5.11 Chat & notifikasi
 - Channel `private-conversation.{id}` dan `private-App.Models.User.{id}` diotorisasi di `routes/channels.php`.
@@ -186,7 +186,7 @@ Mengikuti PRD §10, satu sprint = satu rencana implementasi (`docs/superpowers/p
 | 4 | Reverb + Echo, chat 3 tipe (teks, gambar, kartu order/produk, read, blokir, lapor, rate limit), notifikasi in-app + lonceng realtime, follow, langganan kota, bookmark, notifikasi trip publish (dedupe) |
 | 5 | Struk + tagihan tambahan §5.4, `ShippingProvider` + `ManualShippingProvider`, kirim (resi) & pickup (kode §5.8), konfirmasi terima, refund §5.5, semua scheduler §5.6, review bintang lengkap |
 | 5b | Template driver Midtrans/Xendit/RajaOngkir/Biteship, `IntegrationNotConfiguredException`, webhook route + signature + idempoten + `webhook_logs`, halaman admin Integrasi, test driver fake |
-| 6 | Admin: dashboard + grafik, users (suspend/ban/reset/paksa logout/ubah role), verifikasi penjual, moderasi, laporan, dispute (keputusan + override status), inbox support, master data, pengaturan, audit & login log, 2FA Fortify wajib |
+| 6 | Admin: dashboard + grafik, users (suspend/ban/reset/paksa logout/ubah role), verifikasi penjual, moderasi, laporan, dispute (keputusan + override status), inbox support, master data, pengaturan, audit & login log (2FA dibatalkan) |
 | 7 | Fitur §6 (custom request, statistik, email, peta, rating pembeli, hapus akun, legal, share), badge & statistik penjual |
 | 8 | Hardening: review keamanan (`security-review`), aksesibilitas, empty/loading/error state, N+1 check, `DemoSeeder` final, README cara menjalankan (dev & deploy VPS) |
 
@@ -211,5 +211,6 @@ Sprint 1–8 selesai dan sudah di-push. Penyimpangan dari rencana awal:
 | Transisi sengketa | `disputed → completed / refund_requested` | Ditambah keputusan "refund sah": `disputed → refund_requested → refunded` (tanpa lompatan langsung) |
 | Request custom | Status pending/accepted/rejected | Ditambah `cancelled` (dibatalkan pembeli), maks 5 permintaan menunggu per trip |
 | Hapus akun | Anonimisasi | Plus trip yang belum selesai dibatalkan; ditolak bila ada order berjalan |
+| 2FA admin | TOTP Fortify wajib | **Dihapus** atas keputusan pemilik; admin dilindungi password, rate limit login, audit log |
 | Kode | — | Peta struktur kode: `graphify-out/` (lokal, tidak di-commit) |
 
