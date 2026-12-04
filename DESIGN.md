@@ -5,7 +5,28 @@
 
 ---
 
-> **REVISI BERLAKU — 6 "Hutan" (arahan pemilik produk, dua gambar referensi):** warna dari gambar palet hijau,
+> **REVISI BERLAKU — 7 "Toko" (arahan pemilik produk: "persis" referensi toko sepatu modern, warna & huruf juga):**
+> menggantikan warna & huruf revisi "Hutan". Tata letak revisi 6 (hero bersudut besar, katalog geser, kartu kota,
+> footer 4 kolom, tombol pil) tetap. Aksesibilitas, komponen, alur, dan aturan role tetap berlaku.
+>
+> **Warna** — nama token Tailwind tetap, nilainya diganti di `tailwind.config.js`:
+>
+> | Token | Nilai utama | Peran |
+> |---|---|---|
+> | `ocean` | `900 #151515` (hitam), `600 #3A3A36` (zaitun gelap) | Tombol pil hitam, teks aksi, baris kedua judul hero |
+> | `sun` | `200 #ECE5DB`, `100 #F5F1EB` (beige hangat) | Latar hero, area "foto" kartu, chip, menu aktif |
+> | `ink` | `900 #151515`, `50 #FAFAF8` | Teks, garis tepi, latar halaman |
+> | `bloom` | `700 #7D312C` | **Hanya** error & aksi berbahaya |
+> | emas `#E5A100` | nilai arbitrer | **Hanya** bintang rating |
+>
+> **Huruf:** judul *Archivo* lebar (`font-stretch: 112%`, extrabold, kapital); teks *Inter*.
+>
+> **Ilustrasi kota** (`<x-city-art :city>`, SVG buatan sendiri — gratis, tajam, ikut warna tema) mengisi area "foto"
+> kartu jastip, hero detail, dan kartu kota: Bandung = Gedung Sate, Jakarta = Monas, Yogyakarta = Tugu,
+> Bali/Denpasar = candi bentar, Medan = Istana Maimun, Surabaya = Tugu Pahlawan, kota lain = koper & pesawat.
+> Kartu produk tanpa foto memakai ilustrasi tas belanja. Tambah kota baru di komponen itu + `CityArtTest`.
+
+> **Revisi "Hutan" (warna & huruf digantikan revisi 7 di atas; tata letaknya tetap berlaku):** warna dari gambar palet hijau,
 > tata letak dari gambar toko sepatu modern. Menggantikan revisi "Butik" dan semua revisi sebelumnya untuk warna,
 > huruf, bentuk, dan tata letak halaman utama. Aksesibilitas, komponen, alur, dan aturan role tetap berlaku.
 >

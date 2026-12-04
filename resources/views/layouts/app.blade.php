@@ -49,7 +49,7 @@
 <head>
     @include('partials.head', ['title' => $title ?? null])
 </head>
-<body class="min-h-screen bg-white font-sans text-ink-900 antialiased">
+<body class="min-h-screen bg-ink-50 font-sans text-ink-900 antialiased">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Langsung ke konten</a>
 
     {{-- Header (DESIGN.md revisi 6): logo kiri, menu tengah, tombol pil kanan --}}

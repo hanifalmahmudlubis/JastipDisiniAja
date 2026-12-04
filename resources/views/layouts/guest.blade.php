@@ -3,7 +3,7 @@
 <head>
     @include('partials.head', ['title' => $title ?? null])
 </head>
-<body class="min-h-screen bg-white font-sans text-ink-900 antialiased">
+<body class="min-h-screen bg-ink-50 font-sans text-ink-900 antialiased">
     <div class="grid min-h-screen lg:grid-cols-2">
         {{-- Panel hijau tua (desktop) — DESIGN.md revisi 6 --}}
         <aside class="m-4 hidden flex-col justify-between rounded-3xl bg-ocean-900 p-12 text-white lg:flex">

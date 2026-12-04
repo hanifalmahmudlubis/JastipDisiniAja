@@ -2,9 +2,10 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
 /**
- * Token desain "Hutan" (DESIGN.md revisi 6): enam hijau dari referensi warna pemilik produk.
- *   ocean = hijau aksi (#235347 … #051F20), sun = mint/sage (#DAF1DE, #8EB69B), ink = netral kehijauan (teks #051F20),
- *   bloom = merah redup HANYA untuk error/bahaya. Jangan memakai palet Tailwind lain di view.
+ * Token desain revisi 7 "Toko" (DESIGN.md): warna & huruf mengikuti referensi toko modern.
+ *   ocean = hitam/zaitun gelap (tombol, teks aksi), sun = beige hangat (hero, area foto kartu, chip),
+ *   ink = netral hangat (teks, garis, latar), bloom = merah redup HANYA untuk error/bahaya.
+ *   Bintang rating memakai emas #E5A100 (arbitrary value). Jangan memakai palet Tailwind lain di view.
  *
  * @type {import('tailwindcss').Config}
  */
@@ -21,29 +22,29 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Archivo', 'ui-sans-serif', 'system-ui', ...defaultTheme.fontFamily.sans],
-                display: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                sans: ['Inter', 'ui-sans-serif', 'system-ui', ...defaultTheme.fontFamily.sans],
+                display: ['Archivo', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             colors: {
-                // Hijau aksi — 600 #235347 (link/aksen), 700 #163832, 800 #0B2B26, 900 #051F20 (tombol utama).
+                // Hitam & zaitun gelap — tombol utama (900), judul baris kedua (600).
                 ocean: {
-                    50: '#EEF6F1', 100: '#DCEDE2', 200: '#B9D8C4', 300: '#8EB69B', 400: '#5E8F75',
-                    500: '#3B6E5C', 600: '#235347', 700: '#163832', 800: '#0B2B26', 900: '#051F20',
+                    50: '#F5F5F1', 100: '#E9E9E3', 200: '#CFCFC6', 300: '#A3A398', 400: '#7A7A70',
+                    500: '#55554D', 600: '#3A3A36', 700: '#2E2E2B', 800: '#222220', 900: '#151515',
                 },
-                // Mint & sage — permukaan hero/kartu. 200 #DAF1DE, 400 #8EB69B.
+                // Beige hangat — hero (200), area foto kartu (100), chip.
                 sun: {
-                    50: '#F3FAF4', 100: '#E8F6EB', 200: '#DAF1DE', 300: '#BFE0C8', 400: '#8EB69B',
-                    500: '#6E987D', 600: '#557A62', 700: '#3F5D4A', 800: '#2B4134', 900: '#1A2A21',
+                    50: '#FBF9F6', 100: '#F5F1EB', 200: '#ECE5DB', 300: '#DED4C6', 400: '#C9BBA8',
+                    500: '#B09F88', 600: '#8F7E68', 700: '#6E604E', 800: '#4F4538', 900: '#342D25',
                 },
                 // Merah redup — hanya error & aksi berbahaya.
                 bloom: {
                     50: '#FBF1F0', 100: '#F6DEDC', 200: '#ECBDB9', 300: '#DD958F', 400: '#C96D66',
                     500: '#B0514A', 600: '#963F39', 700: '#7D312C', 800: '#622622', 900: '#4A1C19',
                 },
-                // Netral kehijauan; teks utama 900 = #051F20.
+                // Netral hangat; teks utama 900 = #151515, latar halaman 50.
                 ink: {
-                    50: '#F6F8F6', 100: '#EEF2EF', 200: '#DDE4DF', 300: '#C5CEC8', 400: '#93A09A',
-                    500: '#64716B', 600: '#4D5953', 700: '#36413D', 800: '#1E2B28', 900: '#051F20',
+                    50: '#FAFAF8', 100: '#F3F2EF', 200: '#E6E4E0', 300: '#D2CFCA', 400: '#A19E98',
+                    500: '#6E6B66', 600: '#57544F', 700: '#403E3A', 800: '#2A2926', 900: '#151515',
                 },
             },
             // Sudut besar & tombol pil (referensi layout).

@@ -11,7 +11,7 @@
     $profile = $trip->seller?->sellerProfile;
 @endphp
 <a href="{{ route('trips.show', $trip) }}" {{ $attributes->merge(['class' => 'group flex flex-col rounded-2xl border border-ink-200 bg-white p-3 transition-colors hover:border-ocean-300']) }}>
-    <div class="relative flex aspect-[5/4] flex-col justify-between overflow-hidden rounded-xl bg-sun-200 p-4">
+    <div class="relative flex aspect-[5/4] flex-col overflow-hidden rounded-xl bg-sun-100 p-4">
         @if ($trip->cover_path)
             <img src="{{ Storage::disk('public')->url($trip->cover_path) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
             <span class="absolute inset-0 bg-ink-900/30" aria-hidden="true"></span>
@@ -23,9 +23,12 @@
                 <x-status-badge :status="$trip->status" />
             @endif
         </div>
-        <div class="relative {{ $trip->cover_path ? 'text-white' : 'text-ink-900' }}">
-            <p class="text-xs font-medium {{ $trip->cover_path ? 'text-white/85' : 'text-ocean-600' }}">{{ $origin }} ke</p>
-            <p class="font-display text-[1.9rem] font-extrabold uppercase leading-none tracking-tight">{{ $destination }}</p>
+        @unless ($trip->cover_path)
+            <x-city-art :city="$trip->destinationCity?->name" class="relative mx-auto mt-1 min-h-0 w-full flex-1" />
+        @endunless
+        <div class="relative mt-auto {{ $trip->cover_path ? 'text-white' : 'text-ink-900' }}">
+            <p class="text-xs font-medium {{ $trip->cover_path ? 'text-white/85' : 'text-ink-500' }}">{{ $origin }} ke</p>
+            <p class="font-display text-[1.6rem] font-extrabold uppercase leading-none">{{ $destination }}</p>
         </div>
     </div>
 

@@ -28,12 +28,15 @@
             </div>
         </div>
 
+        <div class="grid content-start gap-4">
+        <x-city-art :city="$trip->destinationCity->name" class="mx-auto h-44 w-auto md:h-52" />
         <dl class="grid content-start gap-3 rounded-2xl bg-white p-5 text-sm">
             <div class="flex justify-between gap-4"><dt class="text-ink-500">Berangkat</dt><dd class="text-right font-semibold">{{ \App\Support\Format::date($trip->depart_date) }} – {{ \App\Support\Format::date($trip->return_date) }}</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-ink-500">Barang tiba sekitar</dt><dd class="text-right font-semibold">{{ \App\Support\Format::date($trip->estimated_arrival_date) }}</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-ink-500">Cara terima</dt><dd class="text-right font-semibold">{{ $methods->map->label()->join(' atau ') }}</dd></div>
             <div class="flex justify-between gap-4 border-t border-ink-200 pt-3"><dt class="text-ink-500">Pesanan ditutup</dt><dd class="text-right font-semibold">{{ \App\Support\Format::datetime($trip->close_order_at) }}</dd></div>
         </dl>
+        </div>
     </section>
 
 

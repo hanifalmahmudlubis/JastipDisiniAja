@@ -11,7 +11,7 @@
     {{-- Hero (layout referensi revisi 6): kiri judul & cari, kanan jastip unggulan + keunggulan --}}
     <section class="grid gap-8 rounded-3xl bg-sun-200 p-6 md:grid-cols-[1.25fr_1fr] md:p-10 lg:p-12">
         <div class="flex flex-col">
-            <h1 class="font-display text-[2.6rem] font-extrabold uppercase leading-[0.95] tracking-tight text-ink-900 md:text-[3.6rem] lg:text-[4.2rem]">Titip oleh-oleh dari kota mana saja</h1>
+            <h1 class="font-display text-[2.1rem] font-extrabold uppercase leading-[0.98] tracking-tight text-ink-900 sm:text-[2.6rem] lg:text-[3.3rem]"><span class="block whitespace-nowrap">Titip oleh-oleh</span><span class="block text-ocean-600">dari kota mana saja</span></h1>
             <p class="mt-5 max-w-md text-base text-ink-700">Temukan jastiper yang sedang berangkat ke kota tujuanmu. Titip sebelum pesanan ditutup, bayar langsung ke mereka, dan pantau sampai barang tiba.</p>
 
             <form action="{{ route('trips.index') }}" method="GET" class="mt-7 flex h-14 max-w-md items-center rounded-full bg-white pl-5 pr-1.5" role="search">
@@ -42,7 +42,7 @@
                     <div class="text-sm">
                         <p class="font-bold text-ink-900">{{ $trust['sellers'] }} jastiper terverifikasi</p>
                         <p class="text-ink-600">
-                            @if ($trust['rating'] > 0) ★ {{ number_format($trust['rating'], 1) }} rata-rata, @endif
+                            @if ($trust['rating'] > 0) <span class="text-[#E5A100]">★★★★★</span> {{ number_format($trust['rating'], 1) }} rata-rata, @endif
                             {{ number_format($trust['completed'], 0, ',', '.') }} pesanan selesai
                         </p>
                     </div>
@@ -95,14 +95,17 @@
             <h2 id="kota-tujuan" class="text-3xl font-extrabold uppercase md:text-4xl">Kota tujuan</h2>
             <p class="mt-1 text-ink-600">Lihat jastip berdasarkan kota yang ingin kamu titipi.</p>
             <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                @foreach ($popularCities->take(4) as $i => $city)
-                    <a href="{{ route('trips.index', ['city' => $city->id]) }}" class="group flex flex-col justify-between rounded-2xl {{ ['bg-ocean-900', 'bg-ocean-800', 'bg-ocean-700', 'bg-ocean-600'][$i % 4] }} p-5 text-white">
-                        <span class="grid size-10 place-items-center rounded-full bg-white/10"><x-icon name="map-pin" class="size-5" /></span>
-                        <span class="mt-10 block">
-                            <span class="block font-display text-2xl font-extrabold uppercase leading-none">{{ \App\Support\Palette::shortCity($city->name) }}</span>
-                            <span class="mt-2 block text-sm text-sun-200">{{ $city->open_trips }} jastip buka</span>
-                        </span>
-                        <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:underline">Lihat <x-icon name="arrow-right" class="size-4" /></span>
+                @foreach ($popularCities->take(4) as $city)
+                    <a href="{{ route('trips.index', ['city' => $city->id]) }}" class="group flex flex-col rounded-2xl border border-ink-200 bg-white p-3 hover:border-ink-400">
+                        <div class="relative rounded-xl bg-sun-200 px-4 pt-4">
+                            <x-city-art :city="$city->name" class="mx-auto h-32 w-full" />
+                            <span class="absolute -bottom-5 left-4 grid size-10 place-items-center rounded-full border border-ink-200 bg-white"><x-icon name="map-pin" class="size-5" /></span>
+                        </div>
+                        <div class="px-1 pb-1 pt-7">
+                            <p class="font-display text-lg font-extrabold uppercase leading-none">{{ \App\Support\Palette::shortCity($city->name) }}</p>
+                            <p class="mt-1 text-sm text-ink-500">{{ $city->open_trips }} jastip sedang buka</p>
+                            <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold group-hover:underline">Lihat <x-icon name="arrow-right" class="size-4" /></span>
+                        </div>
                     </a>
                 @endforeach
             </div>

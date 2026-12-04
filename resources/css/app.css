@@ -9,18 +9,19 @@
     }
 
     body {
-        @apply bg-white font-sans text-ink-900;
+        @apply bg-ink-50 font-sans text-ink-900;
     }
 
-    /* Judul tebal & rapat (DESIGN.md revisi 6 "Hutan"). */
+    /* Judul: Archivo lebar & tebal seperti referensi (DESIGN.md revisi 7 "Toko"). */
     h1, h2, h3 {
         @apply font-display font-bold tracking-tight;
-        word-spacing: 0.08em;
+        font-stretch: 112%;
     }
 
-    /* Judul tebal kapital di luar h1–h3 (nama kota di kartu) juga diberi jarak antarkata. */
-    .font-extrabold.uppercase {
-        word-spacing: 0.08em;
+    /* Semua teks display yang kapital tebal ikut lebar. */
+    .font-display.uppercase {
+        font-stretch: 112%;
+        word-spacing: 0.04em;
     }
 
     /* Fokus terlihat (DESIGN.md §7) */
