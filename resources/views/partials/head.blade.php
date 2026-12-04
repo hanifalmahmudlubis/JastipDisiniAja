@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="theme-color" content="#151515">
+<meta name="theme-color" content="#06141B">
 <title>{{ isset($title) && $title ? $title.' — ' : '' }}{{ config('app.name', 'JastipKu') }}</title>
 
 {{-- Archivo lebar (judul) + Inter (teks) — DESIGN.md revisi 7 "Toko". --}}

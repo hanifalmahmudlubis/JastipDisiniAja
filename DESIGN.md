@@ -5,6 +5,10 @@
 
 ---
 
+> **Tambahan revisi 7 (5 Des 2026) — slate + beige:** pemilik menambah palet slate biru (#06141B #11212D #253745 #4A5C6A #9BA8AB #CCD0CF).
+> Sekarang `ocean`/`ink` = slate (tombol `ocean-900` #06141B, teks `ink-900`, garis `ink-300` #CCD0CF, aksen `ocean-600` #4A5C6A),
+> sedangkan `sun` tetap beige hangat #ECE5DB untuk hero & area foto kartu. Tabel hitam/zaitun di bawah diganti nilai slate ini.
+>
 > **REVISI BERLAKU — 7 "Toko" (arahan pemilik produk: "persis" referensi toko sepatu modern, warna & huruf juga):**
 > menggantikan warna & huruf revisi "Hutan". Tata letak revisi 6 (hero bersudut besar, katalog geser, kartu kota,
 > footer 4 kolom, tombol pil) tetap. Aksesibilitas, komponen, alur, dan aturan role tetap berlaku.

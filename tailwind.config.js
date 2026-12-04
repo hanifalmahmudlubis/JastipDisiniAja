@@ -3,7 +3,7 @@ import forms from '@tailwindcss/forms';
 
 /**
  * Token desain revisi 7 "Toko" (DESIGN.md): warna & huruf mengikuti referensi toko modern.
- *   ocean = hitam/zaitun gelap (tombol, teks aksi), sun = beige hangat (hero, area foto kartu, chip),
+ *   ocean = slate biru gelap #06141B…#4A5C6A (tombol, teks aksi), sun = beige hangat (hero, area foto kartu, chip),
  *   ink = netral hangat (teks, garis, latar), bloom = merah redup HANYA untuk error/bahaya.
  *   Bintang rating memakai emas #E5A100 (arbitrary value). Jangan memakai palet Tailwind lain di view.
  *
@@ -26,10 +26,10 @@ export default {
                 display: ['Archivo', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             colors: {
-                // Hitam & zaitun gelap — tombol utama (900), judul baris kedua (600).
+                // Slate biru gelap (referensi warna 2) — tombol utama (900), teks aksi, baris kedua judul (600).
                 ocean: {
-                    50: '#F5F5F1', 100: '#E9E9E3', 200: '#CFCFC6', 300: '#A3A398', 400: '#7A7A70',
-                    500: '#55554D', 600: '#3A3A36', 700: '#2E2E2B', 800: '#222220', 900: '#151515',
+                    50: '#F1F3F2', 100: '#E3E6E5', 200: '#CCD0CF', 300: '#B3BCBD', 400: '#9BA8AB',
+                    500: '#6B7C88', 600: '#4A5C6A', 700: '#253745', 800: '#11212D', 900: '#06141B',
                 },
                 // Beige hangat — hero (200), area foto kartu (100), chip.
                 sun: {
@@ -41,10 +41,10 @@ export default {
                     50: '#FBF1F0', 100: '#F6DEDC', 200: '#ECBDB9', 300: '#DD958F', 400: '#C96D66',
                     500: '#B0514A', 600: '#963F39', 700: '#7D312C', 800: '#622622', 900: '#4A1C19',
                 },
-                // Netral hangat; teks utama 900 = #151515, latar halaman 50.
+                // Netral slate; teks utama 900 = #06141B, garis 300 = #CCD0CF, latar halaman 50.
                 ink: {
-                    50: '#FAFAF8', 100: '#F3F2EF', 200: '#E6E4E0', 300: '#D2CFCA', 400: '#A19E98',
-                    500: '#6E6B66', 600: '#57544F', 700: '#403E3A', 800: '#2A2926', 900: '#151515',
+                    50: '#F6F7F6', 100: '#EBEDEC', 200: '#DDE0DF', 300: '#CCD0CF', 400: '#9BA8AB',
+                    500: '#5B6B76', 600: '#4A5C6A', 700: '#253745', 800: '#11212D', 900: '#06141B',
                 },
             },
             // Sudut besar & tombol pil (referensi layout).
