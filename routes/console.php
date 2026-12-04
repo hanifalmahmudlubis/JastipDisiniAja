@@ -7,3 +7,4 @@ use Illuminate\Support\Facades\Schedule;
 */
 Schedule::command('jastip:close-expired-trips')->everyMinute()->withoutOverlapping();
 Schedule::command('jastip:cancel-unpaid')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('jastip:bookmark-reminders')->hourly()->withoutOverlapping();

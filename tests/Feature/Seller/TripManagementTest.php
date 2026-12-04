@@ -149,9 +149,11 @@ class TripManagementTest extends TestCase
         Order::factory()->for($trip)->create(['seller_id' => $this->seller->id]);
         $originalDestination = $trip->destination_city_id;
 
+        // Kota tujuan dicoba diganti; waktu tutup dikirim sama dengan yang tersimpan (deterministik).
         $this->actingAs($this->seller)->put("/seller/trips/{$trip->id}", $this->payload([
             'description' => 'Deskripsi baru yang lebih lengkap.',
-        ]))->assertRedirect();
+            'close_order_at' => Format::toLocal($trip->close_order_at)->format('Y-m-d\TH:i'),
+        ]))->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('info');
 
         $trip->refresh();
         $this->assertSame('Deskripsi baru yang lebih lengkap.', $trip->description);

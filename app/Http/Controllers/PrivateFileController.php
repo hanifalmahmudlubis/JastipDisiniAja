@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Message;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\SellerProfile;
@@ -38,6 +39,16 @@ class PrivateFileController extends Controller
         abort_if(! $payment->proof_path || ! Storage::disk('local')->exists($payment->proof_path), 404);
 
         return $this->stream($payment->proof_path);
+    }
+
+    /** Lampiran chat: hanya peserta (atau admin yang berhak melihat percakapan). */
+    public function messageAttachment(Message $message): StreamedResponse
+    {
+        Gate::authorize('view', $message->conversation);
+
+        abort_if(! $message->attachment_path || ! Storage::disk('local')->exists($message->attachment_path), 404);
+
+        return $this->stream($message->attachment_path);
     }
 
     private function stream(string $path): StreamedResponse

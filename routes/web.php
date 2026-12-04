@@ -2,14 +2,17 @@
 
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Seller;
 use App\Http\Controllers\SellerApplicationController;
 use App\Http\Controllers\SellerProfileController;
+use App\Http\Controllers\SocialController;
 use App\Http\Controllers\TripController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +46,26 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order}/payment-proof', [OrderController::class, 'uploadProof'])->middleware('throttle:uploads')->name('orders.payment-proof');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::get('/files/payments/{payment}', [PrivateFileController::class, 'paymentProof'])->name('files.payment-proof');
+    Route::get('/files/messages/{message}', [PrivateFileController::class, 'messageAttachment'])->name('files.message-attachment');
+
+    Route::post('/sellers/{user}/follow', [SocialController::class, 'follow'])->name('sellers.follow');
+    Route::delete('/sellers/{user}/follow', [SocialController::class, 'unfollow'])->name('sellers.unfollow');
+    Route::post('/me/cities/{city}', [SocialController::class, 'subscribeCity'])->name('cities.subscribe');
+    Route::delete('/me/cities/{city}', [SocialController::class, 'unsubscribeCity'])->name('cities.unsubscribe');
+    Route::post('/trips/{trip}/bookmark', [SocialController::class, 'bookmark'])->name('trips.bookmark');
+    Route::delete('/trips/{trip}/bookmark', [SocialController::class, 'unbookmark'])->name('trips.unbookmark');
+    Route::get('/me/following', [SocialController::class, 'following'])->name('me.following');
+    Route::get('/me/cities', [SocialController::class, 'cities'])->name('me.cities');
+    Route::get('/me/bookmarks', [SocialController::class, 'bookmarks'])->name('me.bookmarks');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/chat/start', [ChatController::class, 'start'])->name('chat.start');
+    Route::post('/chat/support', [ChatController::class, 'support'])->name('chat.support');
+    Route::get('/chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
 
     Route::resource('me/addresses', AddressController::class)->except('show')->names('addresses');
     Route::post('me/addresses/{address}/default', [AddressController::class, 'makeDefault'])->name('addresses.default');

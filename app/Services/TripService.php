@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ShippingMethod;
 use App\Enums\TripStatus;
+use App\Events\TripPublished;
 use App\Exceptions\DomainRuleException;
 use App\Models\Trip;
 use App\Models\User;
@@ -122,8 +123,13 @@ class TripService
             throw new DomainRuleException('Metode ambil di tempat butuh minimal satu titik ambil aktif.');
         }
 
+        $firstPublish = $trip->published_at === null;
         $trip->forceFill(['status' => TripStatus::Open, 'published_at' => $trip->published_at ?? now()])->save();
-        // Notifikasi ke follower & pelanggan kota ditambahkan di Sprint 4 (event TripPublished).
+
+        // Kabari follower & pelanggan kota hanya pada publikasi pertama (bukan saat dibuka ulang).
+        if ($firstPublish) {
+            TripPublished::dispatch($trip);
+        }
     }
 
     public function close(Trip $trip): void

@@ -12,6 +12,17 @@
                 </p>
             </div>
         </div>
+        @auth
+            @if (auth()->id() !== $seller->id)
+                @php($following = auth()->user()->following()->whereKey($seller->id)->exists())
+                <form method="POST" action="{{ route($following ? 'sellers.unfollow' : 'sellers.follow', $seller) }}" class="relative mt-4">
+                    @csrf @if ($following) @method('DELETE') @endif
+                    <button class="inline-flex h-11 items-center gap-2 rounded-xl px-5 font-bold shadow-lg transition hover:-translate-y-0.5 active:scale-95 {{ $following ? 'bg-white/20 text-white ring-1 ring-white/50' : 'bg-white text-violet-700' }}">
+                        <x-icon name="{{ $following ? 'check' : 'plus' }}" class="size-5" /> {{ $following ? 'Mengikuti' : 'Ikuti' }}
+                    </button>
+                </form>
+            @endif
+        @endauth
         <dl class="relative mt-6 grid grid-cols-3 gap-3 text-center">
             <div class="rounded-2xl bg-white/15 p-3 backdrop-blur"><dt class="text-xs text-white/80">Rating</dt><dd class="text-xl font-extrabold">{{ $profile->rating_count ? number_format($profile->rating_avg, 1) : '—' }}</dd></div>
             <div class="rounded-2xl bg-white/15 p-3 backdrop-blur"><dt class="text-xs text-white/80">Ulasan</dt><dd class="text-xl font-extrabold">{{ $profile->rating_count }}</dd></div>

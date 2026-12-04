@@ -130,6 +130,12 @@
                 @if ($order->note)
                     <p class="mt-3 rounded-xl bg-stone-50 p-3 text-sm text-stone-700">Catatanmu: {{ $order->note }}</p>
                 @endif
+                <form method="POST" action="{{ route('chat.start') }}" class="mt-3">
+                    @csrf
+                    <input type="hidden" name="seller_id" value="{{ $order->seller_id }}">
+                    <input type="hidden" name="order_id" value="{{ $order->id }}">
+                    <x-button variant="secondary" size="sm" class="w-full"><x-icon name="chat" class="size-4" /> Chat penjual soal pesanan ini</x-button>
+                </form>
             </div>
             @can('cancel', $order)
                 <x-button type="button" variant="ghost" class="w-full text-red-700" x-data x-on:click="$dispatch('open-modal', 'batal-order')">Batalkan pesanan</x-button>

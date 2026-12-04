@@ -45,11 +45,16 @@
                         <span x-show="count > 0" x-text="count" :class="bump && 'animate-pop'" {{ $cartCount ? '' : 'x-cloak' }}
                             class="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-1 text-[11px] font-bold leading-5 text-white">{{ $cartCount }}</span>
                     </a>
-                    <a href="{{ route('dashboard') }}" class="grid size-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100">
-                        <x-icon name="bell" label="Notifikasi" />
-                    </a>
-                    <a href="{{ route('dashboard') }}" class="grid size-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100">
+                    <livewire:notification-bell />
+
+                    @php
+                        $unreadChat = app(\App\Services\ChatService::class)->unreadCount(auth()->user());
+                    @endphp
+                    <a href="{{ route('chat.index') }}" class="relative grid size-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100">
                         <x-icon name="chat" label="Chat" />
+                        @if ($unreadChat > 0)
+                            <span class="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-gradient-to-r from-teal-700 to-violet-700 px-1 text-[11px] font-bold leading-5 text-white animate-pop">{{ $unreadChat }}</span>
+                        @endif
                     </a>
                     <div x-data="{ open: false }" class="relative hidden md:block">
                         <button type="button" x-on:click="open = !open" x-on:click.outside="open = false"
@@ -63,6 +68,10 @@
                             <p class="truncate px-3 py-2 text-xs text-stone-600">{{ auth()->user()->email }}</p>
                             <a href="{{ route('profile.edit') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Profil & keamanan</a>
                             <a href="{{ route('addresses.index') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Buku alamat</a>
+                            <a href="{{ route('me.bookmarks') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Trip disimpan</a>
+                            <a href="{{ route('me.following') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Jastiper diikuti</a>
+                            <a href="{{ route('me.cities') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Langganan kota</a>
+                            <a href="{{ route('chat.index') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Chat & bantuan</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button class="block w-full rounded-lg px-3 py-2 text-left text-red-700 hover:bg-red-50" role="menuitem">Keluar</button>

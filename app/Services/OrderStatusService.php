@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ItemStatus;
 use App\Enums\OrderStatus as S;
+use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
@@ -104,6 +105,8 @@ class OrderStatusService
 
             // Sinkronkan instance pemanggil.
             $order->setRawAttributes($locked->getAttributes(), true);
+
+            OrderStatusChanged::dispatch($locked, $from, $to, $actor?->id, $note);
 
             return $order;
         });

@@ -17,6 +17,15 @@
         <span aria-hidden="true" class="blob -right-16 -top-16 size-72 bg-white/30"></span>
         <div class="relative space-y-4 stagger">
             <div class="flex flex-wrap items-center gap-2">
+                @auth
+                    @php($bookmarked = auth()->user()->bookmarkedTrips()->whereKey($trip->id)->exists())
+                    <form method="POST" action="{{ route($bookmarked ? 'trips.unbookmark' : 'trips.bookmark', $trip) }}" class="order-last ml-auto">
+                        @csrf @if ($bookmarked) @method('DELETE') @endif
+                        <button class="grid size-11 place-items-center rounded-full bg-white/20 ring-1 ring-white/40 backdrop-blur transition hover:scale-110 active:scale-90">
+                            <x-icon name="heart" class="size-6 {{ $bookmarked ? 'fill-rose-500 text-rose-200' : '' }}" :label="$bookmarked ? 'Hapus dari simpanan' : 'Simpan trip'" />
+                        </button>
+                    </form>
+                @endauth
                 <x-status-badge :status="$trip->status" class="bg-white/90" />
                 @if ($trip->status === \App\Enums\TripStatus::Open)
                     <x-countdown :until="$trip->close_order_at" />
@@ -93,7 +102,21 @@
                     <div class="rounded-xl bg-teal-50 p-2"><dt class="text-stone-600">Trip selesai</dt><dd class="text-lg font-bold text-teal-700">{{ $profile?->completed_trips_count ?? 0 }}</dd></div>
                     <div class="rounded-xl bg-violet-50 p-2"><dt class="text-stone-600">Balas chat</dt><dd class="text-lg font-bold text-violet-700">{{ $profile?->avg_response_minutes ? '±'.$profile->avg_response_minutes.'m' : '—' }}</dd></div>
                 </dl>
-                <x-button :href="route('sellers.show', $trip->seller)" variant="secondary" class="mt-3 w-full">Lihat profil penjual</x-button>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    <x-button :href="route('sellers.show', $trip->seller)" variant="secondary" size="sm">Profil</x-button>
+                    @auth
+                        @if (auth()->id() !== $trip->seller_id)
+                            <form method="POST" action="{{ route('chat.start') }}">
+                                @csrf
+                                <input type="hidden" name="seller_id" value="{{ $trip->seller_id }}">
+                                <input type="hidden" name="trip_id" value="{{ $trip->id }}">
+                                <x-button size="sm" class="w-full"><x-icon name="chat" class="size-4" /> Chat</x-button>
+                            </form>
+                        @endif
+                    @else
+                        <x-button :href="route('login')" size="sm"><x-icon name="chat" class="size-4" /> Chat</x-button>
+                    @endauth
+                </div>
             </div>
         </aside>
     </div>

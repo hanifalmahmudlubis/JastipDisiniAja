@@ -7,6 +7,7 @@ use App\Enums\VerificationStatus;
 use App\Exceptions\DomainRuleException;
 use App\Models\SellerProfile;
 use App\Models\User;
+use App\Notifications\SellerApplicationReviewedNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -73,6 +74,8 @@ class SellerApplicationService
                 'shop_name' => $profile->shop_name,
             ], $admin);
         });
+
+        $profile->user->notify(new SellerApplicationReviewedNotification(true));
     }
 
     public function reject(SellerProfile $profile, User $admin, string $reason): void
@@ -88,6 +91,8 @@ class SellerApplicationService
             'verification_status' => 'rejected',
             'reason' => $reason,
         ], $admin);
+
+        $profile->user->notify(new SellerApplicationReviewedNotification(false, $reason));
     }
 
     private function ensurePending(SellerProfile $profile): void
