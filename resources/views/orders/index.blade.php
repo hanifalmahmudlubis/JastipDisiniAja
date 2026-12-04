@@ -1,5 +1,8 @@
 <x-app-layout title="Pesanan saya">
-    <h1 class="text-xl font-bold md:text-2xl">Pesanan saya</h1>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl font-bold md:text-2xl">Pesanan saya</h1>
+        <x-button :href="route('custom-requests.index')" variant="ghost" size="sm"><x-icon name="shopping-bag" class="size-4" /> Permintaan barang</x-button>
+    </div>
 
     {{-- Tab dengan pill aktif --}}
     <nav class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filter pesanan">

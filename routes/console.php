@@ -13,3 +13,4 @@ Schedule::command('jastip:auto-complete')->hourly()->withoutOverlapping();
 Schedule::command('jastip:auto-confirm-refunds')->hourly()->withoutOverlapping();
 Schedule::command('jastip:pickup-reminders')->dailyAt('02:00')->timezone('Asia/Jakarta');
 Schedule::command('jastip:finish-trips')->dailyAt('03:00')->timezone('Asia/Jakarta');
+Schedule::command('jastip:recalculate-seller-stats')->dailyAt('04:00')->timezone('Asia/Jakarta')->withoutOverlapping();

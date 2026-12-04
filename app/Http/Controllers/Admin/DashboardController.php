@@ -17,7 +17,7 @@ use App\Models\Report;
 use App\Models\SellerProfile;
 use App\Models\Trip;
 use App\Models\User;
-use Carbon\CarbonImmutable;
+use App\Support\WeeklyBuckets;
 use Illuminate\View\View;
 
 /**
@@ -49,22 +49,9 @@ class DashboardController extends Controller
     /** Jumlah order per minggu (Senin–Minggu, WIB) untuk 8 minggu terakhir, termasuk minggu kosong. */
     private function weekly(): array
     {
-        $tz = 'Asia/Jakarta';
-        $start = CarbonImmutable::now($tz)->startOfWeek()->subWeeks(self::WEEKS - 1);
+        $rows = Order::query()->where('created_at', '>=', WeeklyBuckets::start(self::WEEKS)->utc())
+            ->pluck('created_at')->map(fn ($at) => [$at, 1]);
 
-        $counts = array_fill(0, self::WEEKS, 0);
-        Order::query()->where('created_at', '>=', $start->utc())->pluck('created_at')
-            ->each(function ($createdAt) use (&$counts, $start, $tz) {
-                $index = (int) floor($start->diffInDays(CarbonImmutable::parse($createdAt)->setTimezone($tz)) / 7);
-                if ($index >= 0 && $index < self::WEEKS) {
-                    $counts[$index]++;
-                }
-            });
-
-        return collect($counts)->map(fn ($total, $i) => [
-            'label' => $start->addWeeks($i)->translatedFormat('j M'),
-            'range' => $start->addWeeks($i)->translatedFormat('j M').' – '.$start->addWeeks($i)->endOfWeek()->translatedFormat('j M Y'),
-            'total' => $total,
-        ])->all();
+        return WeeklyBuckets::sum($rows, self::WEEKS);
     }
 }

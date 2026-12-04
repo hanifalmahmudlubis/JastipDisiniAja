@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\AccountDeletionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,9 +49,10 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        Auth::logout();
+        // Anonimisasi (UU PDP) — ditolak bila masih ada pesanan berjalan.
+        app(AccountDeletionService::class)->delete($user);
 
-        $user->delete();
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

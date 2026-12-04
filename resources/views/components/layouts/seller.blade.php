@@ -5,6 +5,8 @@
         ['label' => 'Ringkasan', 'icon' => 'chart-bar', 'route' => 'seller.dashboard', 'pattern' => 'seller'],
         ['label' => 'Trip', 'icon' => 'calendar', 'route' => 'seller.trips.index', 'pattern' => 'seller/trips*'],
         ['label' => 'Pesanan masuk', 'icon' => 'receipt', 'route' => 'seller.orders.index', 'pattern' => 'seller/orders*'],
+        ['label' => 'Permintaan', 'icon' => 'shopping-bag', 'route' => 'seller.custom-requests.index', 'pattern' => 'seller/custom-requests*'],
+        ['label' => 'Statistik', 'icon' => 'chart-bar', 'route' => 'seller.stats', 'pattern' => 'seller/stats*'],
         ['label' => 'Titik Ambil', 'icon' => 'map-pin', 'route' => 'seller.pickup-points.index', 'pattern' => 'seller/pickup-points*'],
         ['label' => 'Ulasan', 'icon' => 'star', 'route' => 'seller.reviews.index', 'pattern' => 'seller/reviews*'],
     ];

@@ -73,7 +73,7 @@
 @elseif ($order->status === S::ReadyForPickup && $pickupCode)
     <section class="overflow-hidden rounded-2xl bg-gradient-to-br from-violet-700 to-fuchsia-700 p-5 text-white shadow-xl animate-fade-up">
         <h2 class="font-bold">Pesanan siap diambil</h2>
-        <p class="text-sm text-white/90">{{ $order->pickupPoint?->name }}, {{ $order->pickupPoint?->address }} · {{ $order->shipment?->pickup_schedule }}</p>
+        <p class="text-sm text-white/90">{{ $order->pickupPoint?->name }}, {{ $order->pickupPoint?->address }} · {{ $order->shipment?->pickup_schedule }} <x-map-link :point="$order->pickupPoint" class="text-white" /></p>
         <x-pickup-code :code="$pickupCode" class="mt-4 text-stone-900" />
     </section>
 @elseif ($order->status === S::Shipped)

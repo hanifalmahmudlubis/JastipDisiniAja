@@ -121,7 +121,7 @@
                 <div class="mt-3 border-t border-dashed border-stone-200 pt-3 text-sm">
                     @if ($order->fulfillment_method === \App\Enums\FulfillmentMethod::Pickup)
                         <p class="font-semibold">Ambil di tempat</p>
-                        <p class="text-stone-600">{{ $order->pickupPoint?->name }}, {{ $order->pickupPoint?->address }}</p>
+                        <p class="text-stone-600">{{ $order->pickupPoint?->name }}, {{ $order->pickupPoint?->address }} <x-map-link :point="$order->pickupPoint" class="text-teal-700" /></p>
                         @if ($order->pickupPoint?->opening_hours) <p class="text-xs text-stone-600">Jam: {{ $order->pickupPoint->opening_hours }}</p> @endif
                     @else
                         <p class="font-semibold">Dikirim ke</p>

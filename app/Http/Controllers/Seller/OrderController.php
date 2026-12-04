@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Seller;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\BuyerRatingService;
 use App\Services\OrderStatusService;
 use App\Services\PaymentProofService;
 use Illuminate\Http\RedirectResponse;
@@ -39,8 +40,12 @@ class OrderController extends Controller
     {
         $this->ensureOwn($request, $order);
 
+        $ratings = app(BuyerRatingService::class);
+
         return view('seller.orders.show', [
             'order' => $order->load(['items', 'buyer', 'trip', 'pickupPoint.city', 'payments', 'histories.actor', 'shipment']),
+            'buyerRating' => $ratings->summary($order->buyer_id),
+            'canRateBuyer' => $ratings->canRate($order),
         ]);
     }
 

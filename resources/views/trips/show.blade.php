@@ -43,6 +43,7 @@
                 @foreach ($methods as $method)
                     <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 ring-1 ring-white/30 backdrop-blur">{{ $method->label() }}</span>
                 @endforeach
+                <x-share-button :url="route('trips.show', $trip)" :title="$trip->title" />
             </div>
         </div>
     </section>
@@ -71,6 +72,31 @@
                 @endif
             </section>
 
+            {{-- Request barang custom (desain §6) --}}
+            @auth
+                @if ($trip->isOpenForOrders() && auth()->id() !== $trip->seller_id)
+                    <section x-data="{ open: {{ $errors->hasAny(['name', 'qty', 'reference_url']) ? 'true' : 'false' }} }" class="overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50 to-rose-50 ring-1 ring-amber-700/20">
+                        <button type="button" x-on:click="open = !open" :aria-expanded="open" class="flex w-full items-center justify-between gap-3 p-4 text-left">
+                            <span>
+                                <span class="block font-semibold">Barang yang kamu cari tidak ada?</span>
+                                <span class="block text-sm text-stone-600">Minta ke jastiper — kalau disanggupi, harganya dikirim dan barang langsung masuk keranjangmu.</span>
+                            </span>
+                            <x-icon name="plus" class="size-6 shrink-0 text-amber-700 transition-transform duration-300" ::class="open && 'rotate-45'" />
+                        </button>
+                        <form method="POST" action="{{ route('custom-requests.store', $trip) }}" x-show="open" x-collapse class="space-y-3 px-4 pb-4">
+                            @csrf
+                            <x-input name="name" label="Nama barang" placeholder="mis. Bolu susu rasa pandan" required />
+                            <div class="grid gap-3 sm:grid-cols-[1fr_8rem]">
+                                <x-input name="reference_url" type="url" label="Link referensi (opsional)" placeholder="https://" />
+                                <x-input name="qty" type="number" min="1" max="20" label="Jumlah" value="1" required />
+                            </div>
+                            <x-textarea name="description" label="Keterangan (opsional)" rows="2" placeholder="Varian, ukuran, toko tertentu…" />
+                            <x-button variant="accent">Kirim permintaan</x-button>
+                        </form>
+                    </section>
+                @endif
+            @endauth
+
             {{-- Aturan --}}
             <section x-data="{ open: false }" class="rounded-2xl bg-white shadow-sm ring-1 ring-stone-200">
                 <button type="button" x-on:click="open = !open" :aria-expanded="open"
@@ -86,7 +112,7 @@
                             <p class="font-semibold text-stone-900">Titik ambil</p>
                             <ul class="mt-1 space-y-1">
                                 @foreach ($trip->pickupPoints as $point)
-                                    <li class="flex gap-2"><x-icon name="map-pin" class="size-4 shrink-0 text-rose-600" /> {{ $point->name }}, {{ $point->city->name }}{{ $point->opening_hours ? " ({$point->opening_hours})" : '' }}</li>
+                                    <li class="flex gap-2"><x-icon name="map-pin" class="size-4 shrink-0 text-rose-600" /> {{ $point->name }}, {{ $point->city->name }}{{ $point->opening_hours ? " ({$point->opening_hours})" : '' }} <x-map-link :point="$point" class="text-teal-700" /></li>
                                 @endforeach
                             </ul>
                         </div>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\TripStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Enums\VerificationStatus;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
  */
 class AdminUserService
 {
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private AuditLogger $audit, private TripService $trips) {}
 
     public function suspend(User $target, User $admin, CarbonInterface $until, string $reason): void
     {
@@ -38,9 +39,13 @@ class AdminUserService
         $this->guard($target, $admin);
         $old = $target->only(['status', 'suspension_reason']);
 
-        DB::transaction(function () use ($target, $reason) {
+        DB::transaction(function () use ($target, $admin, $reason) {
             $target->forceFill(['status' => UserStatus::Banned, 'suspended_until' => null, 'suspension_reason' => $reason])->save();
             $this->endSessions($target);
+
+            // Penjual diblokir → trip yang masih open disembunyikan dari katalog (desain §5.10).
+            $target->trips()->where('status', TripStatus::Open)->get()
+                ->each(fn ($trip) => $this->trips->hide($trip, $admin, 'Penjual diblokir: '.$reason));
         });
 
         $this->audit->log('user.banned', $target, $old, ['status' => 'banned', 'suspension_reason' => $reason], $admin);

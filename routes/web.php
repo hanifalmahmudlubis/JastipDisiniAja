@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\BuyerFulfillmentController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
@@ -28,6 +29,8 @@ Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
 Route::get('/trips/{trip}', [TripController::class, 'show'])->name('trips.show');
 Route::get('/trips/{trip}/products/{product}', [TripController::class, 'product'])->name('trips.product');
 Route::get('/sellers/{user}', [SellerProfileController::class, 'show'])->name('sellers.show');
+Route::view('/syarat-ketentuan', 'legal.terms')->name('legal.terms');
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('legal.privacy');
 
 /*
 | Webhook (tanpa login & CSRF; diverifikasi signature di driver, dicatat di webhook_logs)
@@ -71,6 +74,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->name('reviews.helpful');
     Route::get('/files/payments/{payment}', [PrivateFileController::class, 'paymentProof'])->name('files.payment-proof');
     Route::get('/files/messages/{message}', [PrivateFileController::class, 'messageAttachment'])->name('files.message-attachment');
+    Route::get('/custom-requests', [CustomRequestController::class, 'index'])->name('custom-requests.index');
+    Route::post('/trips/{trip}/custom-requests', [CustomRequestController::class, 'store'])->middleware('throttle:10,10')->name('custom-requests.store');
+    Route::post('/custom-requests/{customRequest}/cancel', [CustomRequestController::class, 'cancel'])->name('custom-requests.cancel');
     Route::get('/files/reports/{report}', [PrivateFileController::class, 'reportEvidence'])->name('files.report-evidence');
     Route::post('/reports', [ReportController::class, 'store'])->middleware(['throttle:10,10', 'throttle:uploads'])->name('reports.store');
     Route::get('/files/orders/{order}/receipts/{index}', [PrivateFileController::class, 'receipt'])->whereNumber('index')->name('files.receipt');
@@ -129,6 +135,12 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
     Route::resource('trips.products', Seller\ProductController::class)->only(['create', 'edit', 'destroy'])->scoped();
 
     Route::resource('pickup-points', Seller\PickupPointController::class)->except('show');
+
+    Route::get('custom-requests', [Seller\CustomRequestController::class, 'index'])->name('custom-requests.index');
+    Route::post('custom-requests/{customRequest}/quote', [Seller\CustomRequestController::class, 'quote'])->name('custom-requests.quote');
+    Route::post('custom-requests/{customRequest}/reject', [Seller\CustomRequestController::class, 'reject'])->name('custom-requests.reject');
+    Route::get('stats', Seller\StatsController::class)->name('stats');
+    Route::post('orders/{order}/buyer-rating', [Seller\BuyerRatingController::class, 'store'])->name('orders.buyer-rating');
 
     Route::get('reviews', [Seller\ReviewController::class, 'index'])->name('reviews.index');
     Route::post('reviews/{review}/reply', [Seller\ReviewController::class, 'reply'])->name('reviews.reply');

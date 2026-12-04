@@ -26,6 +26,7 @@ class SettingController extends Controller
         'upload_max_kb' => ['Ukuran maksimal upload', 'int', 256, 10240, 'KB per file'],
         'chat_rate_per_minute' => ['Batas kirim chat', 'int', 5, 120, 'pesan per menit per user'],
         'seller_registration_enabled' => ['Pendaftaran penjual dibuka', 'bool', null, null, 'Matikan untuk menutup pengajuan penjual baru'],
+        'mail_notifications' => ['Kirim notifikasi ke email', 'bool', null, null, 'Salinan notifikasi in-app dikirim ke email user (butuh MAIL_* di .env)'],
         'maintenance_mode' => ['Mode maintenance', 'bool', null, null, 'Selain admin melihat halaman pemeliharaan; login tetap bisa'],
     ];
 

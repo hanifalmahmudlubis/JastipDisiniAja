@@ -92,9 +92,19 @@
         </div>
     @endisset
 
-    <main id="konten" class="mx-auto max-w-6xl animate-fade-up px-4 pb-28 pt-4 md:px-6 md:pb-12 md:pt-6">
+    <main id="konten" class="mx-auto max-w-6xl animate-fade-up px-4 pb-8 pt-4 md:px-6 md:pb-12 md:pt-6">
         {{ $slot }}
     </main>
+
+    <footer class="mx-auto max-w-6xl px-4 pb-28 text-xs text-stone-600 md:px-6 md:pb-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-4">
+            <p>© {{ now('Asia/Jakarta')->year }} JastipKu · tanpa komisi, transfer langsung ke jastiper.</p>
+            <nav class="flex gap-4" aria-label="Tautan legal">
+                <a href="{{ route('legal.terms') }}" class="hover:text-teal-700 hover:underline">Syarat &amp; Ketentuan</a>
+                <a href="{{ route('legal.privacy') }}" class="hover:text-teal-700 hover:underline">Kebijakan Privasi</a>
+            </nav>
+        </div>
+    </footer>
 
     {{-- Bottom nav mobile (DESIGN.md §5.1) --}}
     <nav class="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-stone-200/70 bg-white/90 shadow-xl shadow-stone-900/10 backdrop-blur-xl md:hidden" aria-label="Navigasi bawah">

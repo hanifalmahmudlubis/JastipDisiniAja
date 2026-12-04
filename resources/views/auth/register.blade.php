@@ -11,6 +11,7 @@
         <x-input name="password" type="password" label="Password" required autocomplete="new-password" hint="Minimal 8 karakter." />
         <x-input name="password_confirmation" type="password" label="Ulangi password" required autocomplete="new-password" />
 
+        <p class="text-xs text-stone-600">Dengan mendaftar kamu menyetujui <a href="{{ route('legal.terms') }}" target="_blank" class="font-semibold text-teal-700 underline">Syarat &amp; Ketentuan</a> dan <a href="{{ route('legal.privacy') }}" target="_blank" class="font-semibold text-teal-700 underline">Kebijakan Privasi</a>.</p>
         <x-button class="w-full">Daftar</x-button>
     </form>
 

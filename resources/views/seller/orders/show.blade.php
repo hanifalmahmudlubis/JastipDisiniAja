@@ -9,6 +9,15 @@
         <div>
             <h1 class="font-mono text-xl font-bold md:text-2xl">{{ $order->code }}</h1>
             <p class="text-sm text-stone-600">{{ $order->buyer->name }} · {{ $order->trip->title }}</p>
+            {{-- Rating pembeli dari penjual lain — hanya terlihat oleh penjual. --}}
+            <p class="mt-1 text-xs text-stone-600">
+                @if ($buyerRating['count'])
+                    Rating pembeli: tepat bayar <span class="font-semibold text-stone-900">★ {{ number_format($buyerRating['payment'], 1) }}</span> ·
+                    komunikasi <span class="font-semibold text-stone-900">★ {{ number_format($buyerRating['communication'], 1) }}</span> ({{ $buyerRating['count'] }} penilaian)
+                @else
+                    Pembeli ini belum pernah dinilai penjual.
+                @endif
+            </p>
         </div>
         <x-status-badge :status="$order->status" class="text-sm" />
     </header>
@@ -50,6 +59,22 @@
         <x-confirm-modal name="ajukan-refund" title="Ajukan refund?" danger confirm-label="Ajukan refund" :action="route('seller.orders.refund', $order)" reason-label="Alasan (dilihat pembeli)">
             Kamu wajib mentransfer balik dana pembeli dan mengunggah buktinya.
         </x-confirm-modal>
+    @endif
+
+    @if ($canRateBuyer)
+        <form method="POST" action="{{ route('seller.orders.buyer-rating', $order) }}" class="space-y-4 rounded-2xl bg-gradient-to-r from-violet-50 to-fuchsia-50 p-5 ring-1 ring-violet-700/20 animate-fade-up">
+            @csrf
+            <div>
+                <h2 class="font-bold">Nilai pembeli ini</h2>
+                <p class="text-sm text-stone-600">Hanya terlihat oleh penjual lain, membantu mereka mengenal pembeli.</p>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-star-input name="rating_payment" label="Tepat waktu membayar" size="sm" required />
+                <x-star-input name="rating_communication" label="Mudah dihubungi" size="sm" required />
+            </div>
+            <x-textarea name="note" label="Catatan (opsional)" rows="2" maxlength="500" />
+            <x-button variant="accent" size="sm">Kirim penilaian</x-button>
+        </form>
     @endif
 
     <div class="grid gap-6 lg:grid-cols-2">
