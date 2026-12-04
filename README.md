@@ -24,6 +24,72 @@ Dokumen sumber: [PRD](PRD-Marketplace-Jastip.md) · [Desain UI](DESIGN.md) ·
 Laravel 13 · PHP ≥ 8.3 · **SQLite** (bisa diganti MySQL/MariaDB) · Blade + Livewire 3 + Alpine.js · Tailwind CSS 3 ·
 Breeze (auth) + Fortify (TOTP 2FA admin) · Reverb + Echo · queue `database`.
 
+## URL web
+
+Semua alamat relatif terhadap `APP_URL` (lokal: `http://127.0.0.1:8000`). Rute yang berisi `{...}` butuh id data.
+
+### Publik (tanpa login)
+| URL | Keterangan |
+|---|---|
+| `/` | Beranda |
+| `/trips` | Katalog trip (cari & urutkan) |
+| `/trips/{trip}` | Detail trip |
+| `/trips/{trip}/products/{product}` | Detail produk |
+| `/sellers/{user}` | Profil penjual & ulasan |
+| `/syarat-ketentuan` | Syarat & Ketentuan |
+| `/kebijakan-privasi` | Kebijakan Privasi |
+| `/login`, `/register`, `/forgot-password` | Masuk, daftar, lupa password |
+
+### Pembeli (login)
+| URL | Keterangan |
+|---|---|
+| `/cart` | Keranjang per trip |
+| `/checkout/{trip}` | Checkout |
+| `/orders` | Daftar pesanan saya |
+| `/orders/{order}` | Detail pesanan, bayar, komplain, refund |
+| `/orders/{order}/review` | Tulis ulasan |
+| `/custom-requests` | Permintaan barang custom |
+| `/chat` | Chat realtime |
+| `/notifications` | Notifikasi |
+| `/me/bookmarks`, `/me/following`, `/me/cities` | Bookmark, ikuti penjual, langganan kota |
+| `/me/addresses` | Alamat pengiriman |
+| `/profile` | Profil & hapus akun |
+| `/seller/apply` | Daftar sebagai penjual |
+
+### Penjual (login, sudah diverifikasi admin)
+| URL | Keterangan |
+|---|---|
+| `/seller` | Ringkasan |
+| `/seller/trips`, `/seller/trips/create` | Kelola trip |
+| `/seller/pickup-points` | Titik ambil |
+| `/seller/orders`, `/seller/orders/{order}` | Pesanan masuk |
+| `/seller/custom-requests` | Jawab permintaan barang custom |
+| `/seller/reviews` | Ulasan & balasan |
+| `/seller/stats` | Statistik toko |
+
+### Admin (login + 2FA)
+| URL | Keterangan |
+|---|---|
+| `/admin` | Dashboard |
+| `/admin/2fa/setup`, `/admin/2fa/challenge` | Setup & verifikasi 2FA |
+| `/admin/users` | Kelola user |
+| `/admin/seller-applications` | Verifikasi penjual |
+| `/admin/orders` | Pesanan |
+| `/admin/moderation` | Moderasi produk, trip, ulasan |
+| `/admin/reports` | Laporan |
+| `/admin/disputes` | Sengketa |
+| `/admin/support` | Inbox bantuan |
+| `/admin/master/categories`, `/admin/master/banned-words`, `/admin/master/cities` | Master data |
+| `/admin/settings` | Pengaturan & mode maintenance |
+| `/admin/audit-logs`, `/admin/login-logs` | Audit log & log login |
+| `/admin/integrations` | Status driver pembayaran & ongkir |
+
+### Teknis
+| URL | Keterangan |
+|---|---|
+| `/up` | Health check (untuk monitoring/VPS) |
+| `/webhooks/payment/{provider}`, `/webhooks/shipping/{provider}` | Webhook provider (diverifikasi signature) |
+
 ## Menjalankan di lokal
 
 Prasyarat: PHP 8.3+ (ekstensi `pdo_sqlite`, `gd`, `intl`, `zip`), Composer, Node 20+.
