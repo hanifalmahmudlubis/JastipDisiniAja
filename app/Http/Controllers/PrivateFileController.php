@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Message;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Report;
 use App\Models\SellerProfile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -61,6 +62,16 @@ class PrivateFileController extends Controller
         abort_if(! $path || ! Storage::disk('local')->exists($path), 404);
 
         return $this->stream($path);
+    }
+
+    /** Bukti laporan: pelapor & admin. */
+    public function reportEvidence(Report $report): StreamedResponse
+    {
+        Gate::authorize('viewEvidence', $report);
+
+        abort_if(! $report->evidence_path || ! Storage::disk('local')->exists($report->evidence_path), 404);
+
+        return $this->stream($report->evidence_path);
     }
 
     private function stream(string $path): StreamedResponse

@@ -11,11 +11,15 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Fortify;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Fortify hanya dipakai untuk TOTP 2FA admin; login/registrasi tetap memakai route Breeze.
+        Fortify::ignoreRoutes();
+
         // Driver pembayaran dipilih dari config; kode lain hanya mengenal interface (PRD §5.13).
         $this->app->bind(PaymentGateway::class, function ($app) {
             $driver = (string) config('payment.driver', 'manual');

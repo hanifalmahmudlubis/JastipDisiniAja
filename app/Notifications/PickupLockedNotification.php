@@ -13,7 +13,7 @@ class PickupLockedNotification extends AppNotification
         return [
             'title' => 'Kode ambil terkunci',
             'body' => "{$this->order->code}: 5 kali salah memasukkan kode. Perlu dicek & direset.",
-            'url' => route('admin.dashboard'),
+            'url' => route('admin.orders.show', $this->order),
             'icon' => 'exclamation-triangle',
         ];
     }

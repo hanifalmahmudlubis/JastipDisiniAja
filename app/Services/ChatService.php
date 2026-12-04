@@ -123,6 +123,10 @@ class ChatService
             $message->save();
 
             $conversation->forceFill(['last_message_at' => now()])->save();
+            // Percakapan bantuan yang sudah ditutup admin terbuka lagi bila ada pesan baru.
+            if ($conversation->type === ConversationType::Support && $conversation->status === ConversationStatus::Closed) {
+                $conversation->forceFill(['status' => ConversationStatus::Open])->save();
+            }
             // Pengirim otomatis "sudah membaca" pesannya sendiri; percakapan muncul lagi bila disembunyikan.
             ConversationParticipant::query()->where('conversation_id', $conversation->id)
                 ->update(['hidden_at' => null]);

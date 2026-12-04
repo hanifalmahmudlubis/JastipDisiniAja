@@ -10,6 +10,8 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+use Laravel\Fortify\Fortify;
 
 /**
  * @extends Factory<User>
@@ -44,7 +46,19 @@ class UserFactory extends Factory
             ->has(SellerProfile::factory()->approved(), 'sellerProfile');
     }
 
+    /** Admin dengan 2FA sudah aktif (wajib untuk panel admin, PRD §5.12). */
     public function admin(): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::Admin,
+            'two_factor_secret' => Fortify::currentEncrypter()->encrypt(app(TwoFactorAuthenticationProvider::class)->generateSecretKey()),
+            'two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt(json_encode([Str::random(10).'-'.Str::random(10), Str::random(10).'-'.Str::random(10)])),
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
+    /** Admin yang belum menyiapkan 2FA. */
+    public function adminWithoutTwoFactor(): static
     {
         return $this->state(fn () => ['role' => UserRole::Admin]);
     }

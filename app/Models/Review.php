@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'rating', 'rating_accuracy', 'rating_communication', 'rating_timeliness', 'rating_packaging',
@@ -46,6 +47,11 @@ class Review extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(ReviewPhoto::class);
+    }
+
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
     }
 
     /** Nama tersamar untuk ulasan anonim, mis. "h***d". */

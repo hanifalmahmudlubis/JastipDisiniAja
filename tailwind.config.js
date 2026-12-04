@@ -23,6 +23,10 @@ export default {
                 sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', ...defaultTheme.fontFamily.sans],
             },
             keyframes: {
+                'grow-y': {
+                    '0%': { transform: 'scaleY(0)' },
+                    '100%': { transform: 'scaleY(1)' },
+                },
                 'fade-up': {
                     '0%': { opacity: '0', transform: 'translateY(16px)' },
                     '100%': { opacity: '1', transform: 'translateY(0)' },
@@ -67,6 +71,7 @@ export default {
                 },
             },
             animation: {
+                'grow-y': 'grow-y 700ms cubic-bezier(0.16, 1, 0.3, 1) both',
                 'fade-up': 'fade-up 500ms cubic-bezier(0.16, 1, 0.3, 1) both',
                 'fade-in': 'fade-in 400ms ease-out both',
                 'slide-in-right': 'slide-in-right 400ms cubic-bezier(0.16, 1, 0.3, 1) both',

@@ -8,7 +8,10 @@
                 <x-rating-stars :value="$review->rating" />
             </div>
         </div>
-        <span class="text-xs text-stone-500">{{ \App\Support\Format::date($review->created_at) }}</span>
+        <span class="flex items-center gap-1 text-xs text-stone-500">
+            {{ \App\Support\Format::date($review->created_at) }}
+            <x-report-button type="review" :id="$review->id" label="" subject="Ulasan dari {{ $review->displayName() }}" aria-label="Laporkan ulasan" />
+        </span>
     </div>
     @if ($review->tags)
         <div class="flex flex-wrap gap-1">

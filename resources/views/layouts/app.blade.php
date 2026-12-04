@@ -125,6 +125,7 @@
     </nav>
 
     <x-toast />
+    @auth <x-report-modal /> @endauth
     @livewireScripts
     @stack('scripts')
 </body>

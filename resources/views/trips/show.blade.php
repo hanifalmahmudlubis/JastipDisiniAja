@@ -47,6 +47,10 @@
         </div>
     </section>
 
+    <div class="mt-2 flex justify-end">
+        <x-report-button type="trip" :id="$trip->id" label="Laporkan trip" :subject="$trip->title" />
+    </div>
+
     <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div class="space-y-6">
             {{-- Produk --}}

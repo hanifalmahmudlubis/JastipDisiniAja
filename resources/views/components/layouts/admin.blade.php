@@ -5,6 +5,7 @@
         ['label' => 'Dashboard', 'icon' => 'chart-bar', 'route' => 'admin.dashboard', 'pattern' => 'admin'],
         ['label' => 'Users', 'icon' => 'users', 'route' => 'admin.users.index', 'pattern' => 'admin/users*'],
         ['label' => 'Verifikasi Penjual', 'icon' => 'shield-check', 'route' => 'admin.seller-applications.index', 'pattern' => 'admin/seller-applications*'],
+        ['label' => 'Pesanan', 'icon' => 'receipt', 'route' => 'admin.orders.index', 'pattern' => 'admin/orders*'],
         ['label' => 'Moderasi', 'icon' => 'exclamation-triangle', 'route' => 'admin.moderation.index', 'pattern' => 'admin/moderation*'],
         ['label' => 'Laporan', 'icon' => 'flag', 'route' => 'admin.reports.index', 'pattern' => 'admin/reports*'],
         ['label' => 'Dispute', 'icon' => 'exclamation-triangle', 'route' => 'admin.disputes.index', 'pattern' => 'admin/disputes*'],
@@ -12,7 +13,7 @@
         ['label' => 'Master Data', 'icon' => 'adjustments', 'route' => 'admin.master.categories.index', 'pattern' => 'admin/master*'],
         ['label' => 'Integrasi', 'icon' => 'link', 'route' => 'admin.integrations', 'pattern' => 'admin/integrations*'],
         ['label' => 'Pengaturan', 'icon' => 'adjustments', 'route' => 'admin.settings.edit', 'pattern' => 'admin/settings*'],
-        ['label' => 'Audit Log', 'icon' => 'receipt', 'route' => 'admin.audit-logs.index', 'pattern' => 'admin/audit-logs*'],
+        ['label' => 'Audit Log', 'icon' => 'receipt', 'route' => 'admin.audit-logs.index', 'pattern' => 'admin/*-logs*'],
     ];
 @endphp
 <!DOCTYPE html>

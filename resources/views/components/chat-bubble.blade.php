@@ -20,6 +20,11 @@
                 <p class="whitespace-pre-line break-words">{{ $message->body }}</p>
             @endif
         </div>
-        <p class="px-1 text-[11px] text-stone-500 {{ $mine ? 'text-right' : '' }}">{{ \App\Support\Format::time($message->created_at) }}</p>
+        <p class="flex items-center gap-2 px-1 text-[11px] text-stone-500 {{ $mine ? 'justify-end' : '' }}">
+            {{ \App\Support\Format::time($message->created_at) }}
+            @unless ($mine)
+                <x-report-button type="message" :id="$message->id" label="Laporkan" subject="Pesan dari {{ $message->sender?->name }}" class="!px-1 !py-0 text-[11px]" />
+            @endunless
+        </p>
     </div>
 </div>

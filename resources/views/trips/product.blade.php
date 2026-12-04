@@ -31,6 +31,7 @@
         <div class="space-y-4 stagger">
             <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset {{ \App\Support\Palette::chip($product->category->name) }}">{{ $product->category->name }}</span>
             <h1 class="text-2xl font-extrabold tracking-tight md:text-3xl">{{ $product->name }}</h1>
+            <x-report-button type="product" :id="$product->id" label="Laporkan produk" :subject="$product->name" />
             <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
                 <p class="text-sm text-stone-600">Estimasi harga barang</p>
                 <x-price :amount="$product->estimated_price" class="text-2xl text-stone-900" />

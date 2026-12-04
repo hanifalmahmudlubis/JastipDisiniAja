@@ -30,6 +30,10 @@
         </dl>
     </section>
 
+    <div class="mt-3 flex justify-end">
+        <x-report-button type="user" :id="$seller->id" label="Laporkan penjual" subject="{{ $profile->shop_name }}" />
+    </div>
+
     @if ($profile->bio)
         <p class="mt-4 max-w-2xl text-sm text-stone-700">{{ $profile->bio }}</p>
     @endif
