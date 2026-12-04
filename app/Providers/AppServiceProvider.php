@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\PaymentGateway;
+use App\Contracts\ShippingProvider;
 use App\Exceptions\IntegrationNotConfiguredException;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -22,6 +23,17 @@ class AppServiceProvider extends ServiceProvider
 
             if (! $class || ! class_exists($class)) {
                 throw new IntegrationNotConfiguredException("Driver pembayaran \"{$driver}\" belum tersedia.");
+            }
+
+            return $app->make($class);
+        });
+
+        $this->app->bind(ShippingProvider::class, function ($app) {
+            $driver = (string) config('shipping.driver', 'manual');
+            $class = config("shipping.drivers.{$driver}");
+
+            if (! $class || ! class_exists($class)) {
+                throw new IntegrationNotConfiguredException("Driver pengiriman \"{$driver}\" belum tersedia.");
             }
 
             return $app->make($class);

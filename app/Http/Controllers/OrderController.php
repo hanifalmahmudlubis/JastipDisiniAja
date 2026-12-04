@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Setting;
+use App\Services\FulfillmentService;
 use App\Services\OrderStatusService;
 use App\Services\PaymentProofService;
 use Illuminate\Http\RedirectResponse;
@@ -50,9 +51,13 @@ class OrderController extends Controller
     {
         abort_unless($request->user()->can('view', $order) && $order->buyer_id === $request->user()->id, 404);
 
+        $order->load(['items', 'trip.originCity', 'trip.destinationCity', 'seller.sellerProfile', 'pickupPoint.city', 'payments', 'histories.actor', 'shipment', 'review', 'dispute']);
+
         return view('orders.show', [
-            'order' => $order->load(['items', 'trip.originCity', 'trip.destinationCity', 'seller.sellerProfile', 'pickupPoint.city', 'payments', 'histories.actor']),
+            'order' => $order,
             'maxKb' => Setting::int('upload_max_kb', 2048),
+            // Kode ambil hanya untuk pembeli pemilik order (PRD §5.7a).
+            'pickupCode' => $order->status === OrderStatus::ReadyForPickup ? app(FulfillmentService::class)->pickupCodeFor($order) : null,
         ]);
     }
 

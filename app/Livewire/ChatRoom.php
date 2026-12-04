@@ -26,6 +26,7 @@ class ChatRoom extends Component
 
     public $image = null;
 
+    #[Locked]
     public int $limit = 30;
 
     /** Diaktifkan dari browser bila koneksi Echo gagal → polling 4 detik. */
@@ -74,7 +75,7 @@ class ChatRoom extends Component
 
     public function loadOlder(): void
     {
-        $this->limit += 30;
+        $this->limit = min($this->limit + 30, 500);
     }
 
     public function enablePolling(): void
@@ -82,8 +83,12 @@ class ChatRoom extends Component
         $this->polling = true;
     }
 
-    public function render()
+    public function render(ChatService $chat)
     {
+        if ($this->conversation->hasParticipant(auth()->user())) {
+            $chat->markViewing($this->conversation, auth()->user());
+        }
+
         /** @var Collection $messages */
         $messages = $this->conversation->messages()
             ->with('sender:id,name')

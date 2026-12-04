@@ -40,7 +40,7 @@ class OrderController extends Controller
         $this->ensureOwn($request, $order);
 
         return view('seller.orders.show', [
-            'order' => $order->load(['items', 'buyer', 'trip', 'pickupPoint.city', 'payments', 'histories.actor']),
+            'order' => $order->load(['items', 'buyer', 'trip', 'pickupPoint.city', 'payments', 'histories.actor', 'shipment']),
         ]);
     }
 

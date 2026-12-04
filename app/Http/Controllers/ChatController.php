@@ -74,6 +74,27 @@ class ChatController extends Controller
         return redirect()->route('chat.show', $conversation)->with('success', 'Percakapan bantuan dibuat. Admin akan membalas secepatnya.');
     }
 
+    /** "Sembunyikan dari tampilan saya" — riwayat tetap tersimpan untuk bukti sengketa (PRD §5.8). */
+    public function hide(Request $request, Conversation $conversation, ChatService $chat): RedirectResponse
+    {
+        abort_unless($conversation->hasParticipant($request->user()), 404);
+        $chat->hide($conversation, $request->user());
+
+        return redirect()->route('chat.index')->with('success', 'Percakapan disembunyikan. Muncul lagi bila ada pesan baru.');
+    }
+
+    public function block(Request $request, Conversation $conversation, ChatService $chat): RedirectResponse
+    {
+        abort_unless($conversation->hasParticipant($request->user()), 404);
+
+        $others = $conversation->users()->where('users.id', '!=', $request->user()->id)->get();
+        foreach ($others as $other) {
+            $chat->block($request->user(), $other);
+        }
+
+        return back()->with('success', 'Pengguna diblokir. Kalian tidak bisa saling mengirim pesan.');
+    }
+
     private function inbox(User $user)
     {
         return Conversation::query()

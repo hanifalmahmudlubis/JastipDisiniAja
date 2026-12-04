@@ -34,6 +34,23 @@
         <p class="mt-4 max-w-2xl text-sm text-stone-700">{{ $profile->bio }}</p>
     @endif
 
+    <section class="mt-8 space-y-4" aria-labelledby="ulasan-penjual">
+        <h2 id="ulasan-penjual" class="text-lg font-bold">Ulasan</h2>
+        @include('reviews.partials.summary', ['profile' => $profile])
+        <nav class="-mx-4 flex gap-2 overflow-x-auto px-4" aria-label="Filter ulasan">
+            @foreach (['' => 'Semua', '5' => '5★', '4' => '4★', '3' => '3★', '2' => '2★', '1' => '1★', 'foto' => 'Dengan foto'] as $key => $label)
+                <a href="{{ route('sellers.show', [$seller, 'rating' => $key ?: null]) }}#ulasan-penjual"
+                    class="shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold transition {{ (string) $filter === (string) $key ? 'bg-gradient-to-r from-amber-500 to-rose-600 text-white' : 'bg-white ring-1 ring-stone-200 hover:-translate-y-0.5' }}">{{ $label }}</a>
+            @endforeach
+        </nav>
+        @forelse ($reviews as $review)
+            @include('reviews.partials.card')
+        @empty
+            <p class="text-sm text-stone-600">Belum ada ulasan untuk filter ini.</p>
+        @endforelse
+        {{ $reviews->links() }}
+    </section>
+
     <section class="mt-8 space-y-4" aria-labelledby="trip-penjual">
         <h2 id="trip-penjual" class="text-lg font-bold">Trip dari {{ $profile->shop_name }}</h2>
         @if ($trips->isEmpty())

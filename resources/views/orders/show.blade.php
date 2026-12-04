@@ -73,6 +73,8 @@
                 </section>
             @endif
 
+            @include('orders.partials.next-step')
+
             {{-- Barang --}}
             <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
                 <h2 class="font-bold">Barang titipan</h2>

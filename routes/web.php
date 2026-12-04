@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\BuyerFulfillmentController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Seller;
 use App\Http\Controllers\SellerApplicationController;
 use App\Http\Controllers\SellerProfileController;
@@ -45,8 +47,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/payment-proof', [OrderController::class, 'uploadProof'])->middleware('throttle:uploads')->name('orders.payment-proof');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{order}/adjustment/pay', [BuyerFulfillmentController::class, 'payAdjustment'])->middleware('throttle:uploads')->name('orders.adjustment.pay');
+    Route::post('/orders/{order}/adjustment/reject-items', [BuyerFulfillmentController::class, 'rejectItems'])->name('orders.adjustment.reject-items');
+    Route::post('/orders/{order}/adjustment/reject-all', [BuyerFulfillmentController::class, 'rejectAll'])->name('orders.adjustment.reject-all');
+    Route::post('/orders/{order}/received', [BuyerFulfillmentController::class, 'received'])->name('orders.received');
+    Route::post('/orders/{order}/refund/confirm', [BuyerFulfillmentController::class, 'confirmRefund'])->name('orders.refund.confirm');
+    Route::post('/orders/{order}/refund/dispute', [BuyerFulfillmentController::class, 'disputeRefund'])->name('orders.refund.dispute');
+    Route::post('/orders/{order}/complain', [BuyerFulfillmentController::class, 'complain'])->name('orders.complain');
+    Route::get('/orders/{order}/review', [ReviewController::class, 'create'])->name('orders.review.create');
+    Route::post('/orders/{order}/review', [ReviewController::class, 'store'])->middleware('throttle:uploads')->name('orders.review.store');
+    Route::get('/orders/{order}/review/edit', [ReviewController::class, 'edit'])->name('orders.review.edit');
+    Route::put('/orders/{order}/review', [ReviewController::class, 'update'])->name('orders.review.update');
+    Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->name('reviews.helpful');
     Route::get('/files/payments/{payment}', [PrivateFileController::class, 'paymentProof'])->name('files.payment-proof');
     Route::get('/files/messages/{message}', [PrivateFileController::class, 'messageAttachment'])->name('files.message-attachment');
+    Route::get('/files/orders/{order}/receipts/{index}', [PrivateFileController::class, 'receipt'])->whereNumber('index')->name('files.receipt');
 
     Route::post('/sellers/{user}/follow', [SocialController::class, 'follow'])->name('sellers.follow');
     Route::delete('/sellers/{user}/follow', [SocialController::class, 'unfollow'])->name('sellers.unfollow');
@@ -63,8 +78,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
 
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-    Route::post('/chat/start', [ChatController::class, 'start'])->name('chat.start');
-    Route::post('/chat/support', [ChatController::class, 'support'])->name('chat.support');
+    Route::post('/chat/start', [ChatController::class, 'start'])->middleware('throttle:20,1')->name('chat.start');
+    Route::post('/chat/support', [ChatController::class, 'support'])->middleware('throttle:3,10')->name('chat.support');
+    Route::post('/chat/{conversation}/hide', [ChatController::class, 'hide'])->name('chat.hide');
+    Route::post('/chat/{conversation}/block', [ChatController::class, 'block'])->name('chat.block');
     Route::get('/chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
 
     Route::resource('me/addresses', AddressController::class)->except('show')->names('addresses');
@@ -101,11 +118,22 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
 
     Route::resource('pickup-points', Seller\PickupPointController::class)->except('show');
 
+    Route::get('reviews', [Seller\ReviewController::class, 'index'])->name('reviews.index');
+    Route::post('reviews/{review}/reply', [Seller\ReviewController::class, 'reply'])->name('reviews.reply');
+
     Route::get('orders', [Seller\OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [Seller\OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/payment/accept', [Seller\OrderController::class, 'acceptPayment'])->name('orders.payment.accept');
     Route::post('orders/{order}/payment/reject', [Seller\OrderController::class, 'rejectPayment'])->name('orders.payment.reject');
     Route::post('orders/{order}/refund', [Seller\OrderController::class, 'requestRefund'])->name('orders.refund');
+    Route::middleware('throttle:uploads')->group(function () {
+        Route::post('orders/{order}/purchase', [Seller\FulfillmentController::class, 'purchase'])->name('orders.purchase');
+        Route::post('orders/{order}/ship', [Seller\FulfillmentController::class, 'ship'])->name('orders.ship');
+        Route::post('orders/{order}/refund-proof', [Seller\FulfillmentController::class, 'refundProof'])->name('orders.refund-proof');
+    });
+    Route::post('orders/{order}/adjustment/verify', [Seller\FulfillmentController::class, 'verifyAdjustment'])->name('orders.adjustment.verify');
+    Route::post('orders/{order}/ready-for-pickup', [Seller\FulfillmentController::class, 'readyForPickup'])->name('orders.ready');
+    Route::post('orders/{order}/pickup/verify', [Seller\FulfillmentController::class, 'verifyPickup'])->middleware('throttle:10,1')->name('orders.pickup.verify');
 });
 
 /*

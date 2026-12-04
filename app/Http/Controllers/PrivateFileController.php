@@ -51,6 +51,18 @@ class PrivateFileController extends Controller
         return $this->stream($message->attachment_path);
     }
 
+    /** Foto struk (ke-n, urutan unik) — pihak order & admin. */
+    public function receipt(Order $order, int $index): StreamedResponse
+    {
+        Gate::authorize('view', $order);
+
+        $paths = $order->items()->whereNotNull('receipt_photo_path')->orderBy('id')->pluck('receipt_photo_path')->unique()->values();
+        $path = $paths->get($index);
+        abort_if(! $path || ! Storage::disk('local')->exists($path), 404);
+
+        return $this->stream($path);
+    }
+
     private function stream(string $path): StreamedResponse
     {
         return Storage::disk('local')->response($path, null, [

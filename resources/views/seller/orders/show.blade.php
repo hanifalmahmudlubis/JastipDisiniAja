@@ -39,11 +39,14 @@
         <x-confirm-modal name="tolak-bukti" title="Tolak bukti transfer?" danger confirm-label="Tolak" :action="route('seller.orders.payment.reject', $order)" reason-label="Alasan (dilihat pembeli)">
             Pembeli mendapat 24 jam untuk mengunggah ulang.
         </x-confirm-modal>
-    @elseif ($order->status === S::Paid)
-        <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-green-50 to-teal-50 p-5 ring-1 ring-green-700/20">
-            <p class="text-sm"><span class="font-bold">Sudah dibayar.</span> Belanjakan barangnya saat trip; fitur unggah struk tersedia di pembaruan berikutnya.</p>
-            <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'ajukan-refund')">Tidak bisa dibelikan</x-button>
-        </section>
+    @endif
+
+    @include('seller.orders.partials.actions')
+
+    @if ($order->status === S::Paid)
+        <div class="flex justify-end">
+            <x-button type="button" variant="ghost" class="text-red-700" x-data x-on:click="$dispatch('open-modal', 'ajukan-refund')">Barang tidak bisa dibelikan</x-button>
+        </div>
         <x-confirm-modal name="ajukan-refund" title="Ajukan refund?" danger confirm-label="Ajukan refund" :action="route('seller.orders.refund', $order)" reason-label="Alasan (dilihat pembeli)">
             Kamu wajib mentransfer balik dana pembeli dan mengunggah buktinya.
         </x-confirm-modal>

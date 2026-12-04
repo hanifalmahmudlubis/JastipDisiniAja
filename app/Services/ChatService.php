@@ -16,6 +16,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\NewMessageNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -146,6 +147,11 @@ class ChatService
         $recipients = $conversation->participants()->where('user_id', '!=', $message->sender_id)->with('user')->get();
 
         foreach ($recipients as $participant) {
+            // Penerima sedang membuka percakapan ini → tidak perlu notifikasi (PRD §5.9).
+            if ($this->isViewing($conversation, $participant->user_id)) {
+                continue;
+            }
+
             $earlierUnread = $conversation->messages()
                 ->where('id', '<', $message->id)
                 ->where('sender_id', '!=', $participant->user_id)
@@ -165,6 +171,28 @@ class ChatService
             ConversationParticipant::query()->where('conversation_id', $conversation->id)->where('user_id', $user->id)
                 ->update(['last_read_message_id' => $lastId]);
         }
+
+        // Notifikasi pesan dari percakapan ini ikut dianggap terbaca (badge lonceng & chat sinkron).
+        $user->unreadNotifications()
+            ->where('type', NewMessageNotification::class)
+            ->where('data->conversation_id', $conversation->id)
+            ->update(['read_at' => now()]);
+    }
+
+    /** Tandai user sedang membuka percakapan (diperbarui tiap render/poll, kedaluwarsa 45 detik). */
+    public function markViewing(Conversation $conversation, User $user): void
+    {
+        Cache::put($this->viewingKey($conversation->id, $user->id), true, now()->addSeconds(45));
+    }
+
+    private function isViewing(Conversation $conversation, int $userId): bool
+    {
+        return Cache::has($this->viewingKey($conversation->id, $userId));
+    }
+
+    private function viewingKey(int $conversationId, int $userId): string
+    {
+        return "chat:viewing:{$conversationId}:{$userId}";
     }
 
     public function unreadCount(User $user): int

@@ -5,7 +5,7 @@
         : ($other?->sellerProfile?->shop_name ?? $other?->name ?? 'Percakapan');
 @endphp
 <div class="flex h-[calc(100dvh-12rem)] min-h-[28rem] flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200"
-    @if ($polling) wire:poll.4s @endif
+    @if ($polling) wire:poll.4s="refreshMessages" @endif
     x-data="{
         realtime: true,
         init() {
@@ -31,6 +31,19 @@
                 <span x-show="!realtime" x-cloak class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Mode tidak realtime</span>
             </p>
         </div>
+        @if ($conversation->hasParticipant(auth()->user()))
+            <div class="relative" x-data="{ menu: false }" x-on:click.outside="menu = false">
+                <button type="button" x-on:click="menu = !menu" :aria-expanded="menu" class="grid size-9 place-items-center rounded-lg hover:bg-white">
+                    <x-icon name="bars-3" class="size-5" label="Menu percakapan" />
+                </button>
+                <div x-show="menu" x-cloak x-transition.origin.top.right class="absolute right-0 z-10 mt-1 w-48 rounded-xl bg-white p-1 text-sm shadow-xl ring-1 ring-stone-200">
+                    <form method="POST" action="{{ route('chat.hide', $conversation) }}">@csrf <button class="block w-full rounded-lg px-3 py-2 text-left hover:bg-stone-100">Sembunyikan dari daftar</button></form>
+                    @if ($conversation->type === \App\Enums\ConversationType::BuyerSeller)
+                        <form method="POST" action="{{ route('chat.block', $conversation) }}">@csrf <button class="block w-full rounded-lg px-3 py-2 text-left text-red-700 hover:bg-red-50">Blokir pengguna ini</button></form>
+                    @endif
+                </div>
+            </div>
+        @endif
     </header>
 
     <div x-ref="log" role="log" aria-live="polite" aria-label="Isi percakapan" class="flex-1 space-y-3 overflow-y-auto bg-stone-50/60 p-4">
