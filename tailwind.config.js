@@ -36,6 +36,11 @@ export default {
                     50: '#FBF9F6', 100: '#F5F1EB', 200: '#ECE5DB', 300: '#DED4C6', 400: '#C9BBA8',
                     500: '#B09F88', 600: '#8F7E68', 700: '#6E604E', 800: '#4F4538', 900: '#342D25',
                 },
+                // Emas — garis bawah menu aktif, garis judul seksi, tombol sorot (teks di atasnya: ink-900).
+                // Untuk TEKS kecil pakai gold-700 (kontras ≥ 4.5:1 di atas putih).
+                gold: {
+                    300: '#F6CB74', 400: '#F2B33D', 500: '#E8A317', 600: '#B7770A', 700: '#8F6206',
+                },
                 // Merah redup — hanya error & aksi berbahaya.
                 bloom: {
                     50: '#FBF1F0', 100: '#F6DEDC', 200: '#ECBDB9', 300: '#DD958F', 400: '#C96D66',
@@ -98,6 +103,14 @@ export default {
                     '40%': { transform: 'scale(1.25)' },
                     '100%': { transform: 'scale(1)' },
                 },
+                rise: {
+                    '0%': { opacity: '0', transform: 'translateY(22px)' },
+                    '100%': { opacity: '1', transform: 'translateY(0)' },
+                },
+                zoom: {
+                    '0%': { transform: 'scale(1.06)' },
+                    '100%': { transform: 'scale(1)' },
+                },
                 marquee: {
                     '0%': { transform: 'translateX(0)' },
                     '100%': { transform: 'translateX(-50%)' },
@@ -116,6 +129,9 @@ export default {
                 shimmer: 'shimmer 1.5s linear infinite',
                 pop: 'pop 400ms ease-out',
                 marquee: 'marquee 40s linear infinite',
+                'marquee-fast': 'marquee 26s linear infinite',
+                rise: 'rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both',
+                zoom: 'zoom 6s ease-out both',
             },
         },
     },

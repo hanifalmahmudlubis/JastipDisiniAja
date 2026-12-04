@@ -1,10 +1,2 @@
-{{-- Logo: lencana hitam berisi label bagasi + nama dua baris (layout referensi revisi 6). --}}
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2 text-ink-900']) }}>
-    <svg viewBox="0 0 32 32" class="size-8 shrink-0" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#06141B" />
-        <path fill="#ECE5DB" d="M11.5 7h9a2 2 0 0 1 2 2v11.2a1.4 1.4 0 0 1-.56 1.12l-4.74 3.55a2 2 0 0 1-2.4 0l-4.74-3.55a1.4 1.4 0 0 1-.56-1.12V9a2 2 0 0 1 2-2Z" />
-        <circle cx="16" cy="11.2" r="1.7" fill="#06141B" />
-        <path d="M13 15.5h6M13 18.5h3.8" stroke="#06141B" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
-    <span class="font-display text-[0.95rem] font-extrabold uppercase leading-[0.95] tracking-tight">Jastip<br>Ku</span>
-</span>
+{{-- Wordmark: huruf kapital tipis berjarak lebar (DESIGN.md revisi 8 "Etalase"). --}}
+<span {{ $attributes->merge(['class' => 'inline-block font-display text-[1.1rem] sm:text-[1.45rem] font-medium uppercase leading-none tracking-[0.26em] sm:tracking-[0.34em] text-ink-900']) }}>JastipKu</span>

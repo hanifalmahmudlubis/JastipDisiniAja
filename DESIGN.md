@@ -5,6 +5,22 @@
 
 ---
 
+> **REVISI BERLAKU — 8 "Etalase" (5 Des 2026, referensi toko elektronik "Zentro"):** tata letak halaman **pembeli & penjual**
+> dirombak lebih modern + animasi; **admin** hanya disesuaikan (sidebar gelap beraksen emas). Warna slate+beige di bawah tetap,
+> ditambah aksen **emas** (`gold-500` #E8A317; teks kecil pakai `gold-700` #8F6206).
+>
+> **Pola:** ticker kata bergerak di atas (berhenti saat disorot) → header: ikon cari kiri (membuka panel cari), logo
+> `JASTIPKU` tipis berjarak lebar di tengah, akun/keranjang kanan, menu di baris kedua dengan garis bawah emas pada menu aktif →
+> hero carousel otomatis (teks "JASTIP KE / BANDUNG" naik bergiliran, gambar kota zoom halus, titik penanda emas) →
+> kotak cari mengambang → pita nama kota bergerak (huruf outline, terisi saat disorot) → judul seksi `— JASTIP YANG BUKA —`
+> bergaris emas → grid kartu (kotak abu muda, gambar zoom saat disorot, tombol bulat jadi emas) → banner promo ("MAU
+> BERANGKAT KE LUAR KOTA?" / untuk penjual "Buat jastip baru") → kartu kota tujuan → angka kepercayaan yang menghitung naik →
+> footer gelap. Semua gerak dimatikan oleh `prefers-reduced-motion` (carousel berhenti, marquee diam).
+>
+> **Gambar kota:** `<x-city-art>` memakai **foto** bila ada `public/images/cities/{bandung|jakarta|jogja|bali|medan|surabaya|travel}.jpg|webp|png`
+> (lihat README di folder itu); bila tidak ada, ilustrasi SVG buatan sendiri. Foto realistis Gedung Sate belum dibuat otomatis
+> karena generator gambar membutuhkan login akun berbayar milik pemilik; letakkan fotonya dan langsung terpakai.
+
 > **Tambahan revisi 7 (5 Des 2026) — slate + beige:** pemilik menambah palet slate biru (#06141B #11212D #253745 #4A5C6A #9BA8AB #CCD0CF).
 > Sekarang `ocean`/`ink` = slate (tombol `ocean-900` #06141B, teks `ink-900`, garis `ink-300` #CCD0CF, aksen `ocean-600` #4A5C6A),
 > sedangkan `sun` tetap beige hangat #ECE5DB untuk hero & area foto kartu. Tabel hitam/zaitun di bawah diganti nilai slate ini.

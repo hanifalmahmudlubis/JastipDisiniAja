@@ -82,6 +82,11 @@
         opacity: 1;
         transform: none;
     }
+
+    .animate-marquee,
+    .animate-marquee-fast {
+        animation: none !important;
+    }
 }
 
 /* Revisi UI tenang (4 Des 2026): konten langsung tampil, tanpa muncul bergeser saat di-scroll. */

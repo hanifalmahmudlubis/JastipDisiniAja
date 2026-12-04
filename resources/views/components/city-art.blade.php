@@ -19,7 +19,16 @@
         'bandung' => 'Gedung Sate', 'jakarta' => 'Monas', 'jogja' => 'Tugu Jogja', 'bali' => 'Candi bentar',
         'medan' => 'Istana Maimun', 'surabaya' => 'Tugu Pahlawan', 'travel' => 'Koper & pesawat',
     ][$kind];
+    // Foto asli (revisi 8): letakkan public/images/cities/{bandung|jakarta|jogja|bali|medan|surabaya|travel}.jpg|webp|png.
+    $photo = collect(['webp', 'jpg', 'jpeg', 'png'])
+        ->map(fn ($ext) => "images/cities/{$kind}.{$ext}")
+        ->first(fn ($path) => file_exists(public_path($path)));
+    $label = 'Ilustrasi '.($city ? \App\Support\Palette::shortCity($city) : 'perjalanan').' ('.$landmark.')';
 @endphp
+@if ($photo)
+    <img src="{{ asset($photo) }}" alt="Foto {{ $city ? \App\Support\Palette::shortCity($city) : 'perjalanan' }} ({{ $landmark }})" loading="lazy"
+        {{ $attributes->merge(['class' => 'object-cover']) }}>
+@else
 <svg viewBox="0 0 240 160" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
     role="img" aria-label="Ilustrasi {{ $city ? \App\Support\Palette::shortCity($city) : 'perjalanan' }} ({{ $landmark }})"
     {{ $attributes->merge(['class' => 'text-ink-900']) }}>
@@ -111,3 +120,4 @@
             <path d="M48 70l18-4 10-16 5 2-5 13 13-3 4-5 4 1-3 7 1 7-4 1-4-4-13 3 8 11-4 3-14-12-17 4Z" class="fill-sun-300" />
     @endswitch
 </svg>
+@endif
