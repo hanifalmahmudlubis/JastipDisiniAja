@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Seller;
@@ -31,6 +34,19 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::view('/cart', 'cart.index')->name('cart');
+    Route::get('/checkout/{trip}', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/{trip}', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
+
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/payment-proof', [OrderController::class, 'uploadProof'])->middleware('throttle:uploads')->name('orders.payment-proof');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::get('/files/payments/{payment}', [PrivateFileController::class, 'paymentProof'])->name('files.payment-proof');
+
+    Route::resource('me/addresses', AddressController::class)->except('show')->names('addresses');
+    Route::post('me/addresses/{address}/default', [AddressController::class, 'makeDefault'])->name('addresses.default');
+
     Route::get('/seller/apply', [SellerApplicationController::class, 'create'])->name('seller.apply');
     Route::post('/seller/apply', [SellerApplicationController::class, 'store'])
         ->middleware('throttle:uploads')->name('seller.apply.store');
@@ -44,7 +60,7 @@ Route::middleware('auth')->group(function () {
 | Penjual terverifikasi
 */
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
-    Route::view('/', 'seller.dashboard')->name('dashboard');
+    Route::get('/', Seller\DashboardController::class)->name('dashboard');
 
     Route::resource('trips', Seller\TripController::class)->except(['store', 'update']);
     // Route yang menerima upload gambar dibatasi (CLAUDE.md §Keamanan: rate limit upload).
@@ -61,6 +77,12 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
     Route::resource('trips.products', Seller\ProductController::class)->only(['create', 'edit', 'destroy'])->scoped();
 
     Route::resource('pickup-points', Seller\PickupPointController::class)->except('show');
+
+    Route::get('orders', [Seller\OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{order}', [Seller\OrderController::class, 'show'])->name('orders.show');
+    Route::post('orders/{order}/payment/accept', [Seller\OrderController::class, 'acceptPayment'])->name('orders.payment.accept');
+    Route::post('orders/{order}/payment/reject', [Seller\OrderController::class, 'rejectPayment'])->name('orders.payment.reject');
+    Route::post('orders/{order}/refund', [Seller\OrderController::class, 'requestRefund'])->name('orders.refund');
 });
 
 /*

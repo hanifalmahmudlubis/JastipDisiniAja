@@ -49,9 +49,9 @@
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 stagger">
                         @foreach ($products as $product)
                             <x-product-card :product="$product->setRelation('trip', $trip)">
-                                <x-button type="button" size="sm" variant="secondary" class="mt-2 w-full" disabled title="Keranjang hadir di pembaruan berikutnya">
-                                    <x-icon name="plus" class="size-4" /> Titip
-                                </x-button>
+                                @if ($trip->isOpenForOrders() && auth()->id() !== $trip->seller_id)
+                                    <livewire:add-to-cart :product="$product" :key="'add-'.$product->id" />
+                                @endif
                             </x-product-card>
                         @endforeach
                     </div>

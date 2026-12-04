@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Jadwal (desain §5.6). Jalankan `php artisan schedule:work` (dev) atau cron `schedule:run` tiap menit.
+*/
+Schedule::command('jastip:close-expired-trips')->everyMinute()->withoutOverlapping();
+Schedule::command('jastip:cancel-unpaid')->everyFiveMinutes()->withoutOverlapping();

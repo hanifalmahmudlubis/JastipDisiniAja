@@ -28,7 +28,11 @@ class TripService
         OrderStatus::Shipped, OrderStatus::Delivered, OrderStatus::Completed, OrderStatus::Disputed,
     ];
 
-    public function __construct(private ImageService $images, private AuditLogger $audit) {}
+    public function __construct(
+        private ImageService $images,
+        private AuditLogger $audit,
+        private OrderStatusService $orderStatus,
+    ) {}
 
     public function create(User $seller, array $data, array $pickupPointIds = [], ?UploadedFile $cover = null): Trip
     {
@@ -161,8 +165,16 @@ class TripService
             throw new DomainRuleException('Ada pesanan yang barangnya sudah dibeli, jadi trip tidak bisa dibatalkan.');
         }
 
-        // Sprint 3: order aktif ikut dibatalkan/refund lewat OrderStatusService.
-        $trip->forceFill(['status' => TripStatus::Cancelled, 'cancel_reason' => $reason])->save();
+        DB::transaction(function () use ($trip, $reason) {
+            $trip->forceFill(['status' => TripStatus::Cancelled, 'cancel_reason' => $reason])->save();
+
+            // Order aktif ikut diselesaikan (desain §5.7): belum bayar → batal; sudah transfer → refund.
+            $note = "Trip dibatalkan penjual: {$reason}";
+            foreach ($trip->orders()->whereIn('status', [OrderStatus::PendingPayment, OrderStatus::WaitingVerification, OrderStatus::Paid])->get() as $order) {
+                $target = $order->status === OrderStatus::PendingPayment ? OrderStatus::Cancelled : OrderStatus::RefundRequested;
+                $this->orderStatus->transition($order, $target, null, $note);
+            }
+        });
     }
 
     public function delete(Trip $trip): void

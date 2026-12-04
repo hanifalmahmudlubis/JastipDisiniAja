@@ -23,7 +23,7 @@
                     @endunless
                 @endauth
                 @auth
-                    <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">Pesanan</a>
+                    <a href="{{ route('orders.index') }}" class="rounded-lg px-3 py-2 hover:bg-stone-100 {{ request()->is('orders*') ? 'text-teal-700' : 'text-stone-700' }}">Pesanan</a>
                     @if (auth()->user()->isSeller())
                         <a href="{{ route('seller.dashboard') }}" class="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">Toko saya</a>
                     @endif
@@ -35,6 +35,16 @@
 
             <div class="ml-auto flex items-center gap-1">
                 @auth
+                    @php
+                        $cartCount = app(\App\Services\CartService::class)->count(auth()->user());
+                    @endphp
+                    <a href="{{ route('cart') }}" class="relative grid size-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100"
+                        x-data="{ count: {{ $cartCount }}, bump: false }"
+                        x-on:cart-updated.window="count = $event.detail.count ?? count; bump = true; setTimeout(() => bump = false, 400)">
+                        <x-icon name="shopping-bag" label="Keranjang" />
+                        <span x-show="count > 0" x-text="count" :class="bump && 'animate-pop'" {{ $cartCount ? '' : 'x-cloak' }}
+                            class="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-gradient-to-r from-rose-600 to-fuchsia-600 px-1 text-[11px] font-bold leading-5 text-white">{{ $cartCount }}</span>
+                    </a>
                     <a href="{{ route('dashboard') }}" class="grid size-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100">
                         <x-icon name="bell" label="Notifikasi" />
                     </a>
@@ -52,6 +62,7 @@
                             class="absolute right-0 mt-2 w-52 rounded-xl bg-white p-1 text-sm shadow-xl ring-1 ring-stone-200">
                             <p class="truncate px-3 py-2 text-xs text-stone-600">{{ auth()->user()->email }}</p>
                             <a href="{{ route('profile.edit') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Profil & keamanan</a>
+                            <a href="{{ route('addresses.index') }}" class="block rounded-lg px-3 py-2 hover:bg-stone-100" role="menuitem">Buku alamat</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button class="block w-full rounded-lg px-3 py-2 text-left text-red-700 hover:bg-red-50" role="menuitem">Keluar</button>
@@ -83,7 +94,7 @@
                 $tabs = [
                     ['label' => 'Beranda', 'icon' => 'home', 'href' => url('/'), 'active' => request()->is('/')],
                     ['label' => 'Cari', 'icon' => 'magnifying-glass', 'href' => route('trips.index'), 'active' => request()->is('trips*')],
-                    ['label' => 'Pesanan', 'icon' => 'receipt', 'href' => auth()->check() ? route('dashboard') : route('login'), 'active' => request()->is('orders*', 'dashboard')],
+                    ['label' => 'Pesanan', 'icon' => 'receipt', 'href' => auth()->check() ? route('orders.index') : route('login'), 'active' => request()->is('orders*', 'dashboard', 'cart', 'checkout*')],
                     ['label' => 'Akun', 'icon' => 'user', 'href' => auth()->check() ? route('profile.edit') : route('login'), 'active' => request()->is('profile*')],
                 ];
             @endphp
