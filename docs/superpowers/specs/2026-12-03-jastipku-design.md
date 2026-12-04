@@ -214,6 +214,6 @@ Sprint 1–8 selesai dan sudah di-push. Penyimpangan dari rencana awal:
 | 2FA admin | TOTP Fortify wajib | **Dihapus** atas keputusan pemilik; admin dilindungi password, rate limit login, audit log |
 | Akses role | Penjual tetap bisa membeli | **Hanya pembeli yang memesan**; menu & route dipisah per role; notifikasi in-app ditulis langsung (tanpa menunggu queue) |
 | Fitur | Custom request, rating pembeli, statistik penjual, bookmark/follow/langganan kota | **Dihapus** (di luar alur inti); tabelnya di-drop lewat migrasi `drop_pruned_feature_tables` |
-| Desain | Berwarna penuh animasi | **"Butik"** (referensi toko pakaian editorial): petrol #285570, pasir #e3ded7, kertas #faf7f6, abu #cbcac7, arang #333333; Bodoni Moda + Jost; kartu katalog berblok pasir; sudut siku, tanpa gradasi/animasi hias |
+| Desain | Berwarna penuh animasi | **"Hutan"** (dua referensi pemilik): enam hijau #051F20 #0B2B26 #163832 #235347 #8EB69B #DAF1DE; Archivo; layout toko modern (hero mint bersudut besar, katalog geser, kartu kota, footer 4 kolom); tombol pil |
 | Kode | — | Peta struktur kode: `graphify-out/` (lokal, tidak di-commit) |
 

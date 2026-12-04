@@ -9,12 +9,18 @@
     }
 
     body {
-        @apply bg-ink-50 font-sans text-ink-900;
+        @apply bg-white font-sans text-ink-900;
     }
 
-    /* Judul memakai Bodoni Moda berbobot normal — gaya katalog butik (DESIGN.md revisi 5). */
+    /* Judul tebal & rapat (DESIGN.md revisi 6 "Hutan"). */
     h1, h2, h3 {
-        @apply font-display font-medium tracking-normal;
+        @apply font-display font-bold tracking-tight;
+        word-spacing: 0.08em;
+    }
+
+    /* Judul tebal kapital di luar h1–h3 (nama kota di kartu) juga diberi jarak antarkata. */
+    .font-extrabold.uppercase {
+        word-spacing: 0.08em;
     }
 
     /* Fokus terlihat (DESIGN.md §7) */

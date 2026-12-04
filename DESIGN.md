@@ -5,7 +5,36 @@
 
 ---
 
-> **REVISI BERLAKU — 5 "Butik" (arahan pemilik produk, berdasarkan gambar referensi toko pakaian editorial):**
+> **REVISI BERLAKU — 6 "Hutan" (arahan pemilik produk, dua gambar referensi):** warna dari gambar palet hijau,
+> tata letak dari gambar toko sepatu modern. Menggantikan revisi "Butik" dan semua revisi sebelumnya untuk warna,
+> huruf, bentuk, dan tata letak halaman utama. Aksesibilitas, komponen, alur, dan aturan role tetap berlaku.
+>
+> **Warna (enam hijau referensi)** — nama token Tailwind tetap, nilainya diganti di `tailwind.config.js`:
+>
+> | Token | Nilai utama | Peran |
+> |---|---|---|
+> | `ocean` | `900 #051F20`, `800 #0B2B26`, `700 #163832`, `600 #235347` | Tombol utama (`ocean-900`), kartu kota gelap, panel login, link/aksen (`ocean-600`) |
+> | `sun` | `200 #DAF1DE`, `400 #8EB69B` | Latar hero & area "foto" kartu (mint), chip, menu aktif |
+> | `ink` | `900 #051F20`, abu kehijauan, latar putih | Teks, garis tepi `ink-200`, latar halaman putih |
+> | `bloom` | `700 #7D312C` | **Hanya** error, aksi berbahaya, sisa kuota/waktu kritis |
+>
+> Test `test_views_only_use_the_three_color_palette` menolak palet Tailwind lain di view.
+>
+> **Huruf:** *Archivo* satu keluarga — judul besar `font-extrabold uppercase` rapat (dengan `word-spacing` agar tetap terbaca),
+> teks biasa 400–600.
+>
+> **Bentuk:** sudut besar (kartu `rounded-2xl` 20px, hero `rounded-3xl` 28px), tombol & chip pil (`rounded-full`),
+> kartu putih bergaris `ink-200`, tanpa bayangan berat, tanpa gradasi dekoratif.
+>
+> **Tata letak beranda (gambar 2):** header putih (logo kiri, menu tengah, pil "Masuk" & pil gelap "Keranjang (n)" kanan) →
+> hero mint: judul kapital besar, kotak cari pil + tombol bulat, chip kota populer, widget kepercayaan dari data nyata
+> (jumlah jastiper terverifikasi, rating, pesanan selesai) | kanan: jastip unggulan + tiga kartu keunggulan →
+> katalog geser dengan tombol ‹ › → kartu kota tujuan hijau tua → bar ajakan jadi jastiper → footer 4 kolom.
+> Kartu jastip/produk: kartu putih, area mint sebagai "foto" + chip waktu, judul, keterangan, tombol bulat gelap.
+>
+> **Hindari:** gradasi/blob/animasi hias, warna di luar enam hijau (kecuali `bloom` untuk error), angka karangan di widget kepercayaan.
+
+> **Revisi "Butik" (digantikan revisi 6 di atas):**
 > menggantikan revisi "Tiket Jastip" dan semua revisi sebelumnya untuk warna, huruf, dan gaya. Aksesibilitas,
 > komponen, dan alur tetap berlaku.
 >

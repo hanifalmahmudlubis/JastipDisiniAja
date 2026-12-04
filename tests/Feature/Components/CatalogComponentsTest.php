@@ -103,7 +103,7 @@ class CatalogComponentsTest extends TestCase
         $card = Trip::query()->whereKey($trip->id)->withCardData()->sole();
         $html = Blade::render('<x-trip-card :trip="$trip" />', ['trip' => $card]);
 
-        $this->assertStringContainsString('Sisa 3 slot', $html);
+        $this->assertStringContainsString('sisa 3 slot', $html);
     }
 
     public function test_mobile_filter_drawer_is_an_accessible_dialog(): void

@@ -9,38 +9,31 @@
         <x-icon name="arrow-left" class="size-4" /> Kembali
     </a>
 
-    {{-- Hero gaya halaman produk butik (DESIGN.md revisi 5) --}}
-    <section class="mt-4 grid gap-8 md:grid-cols-[1.1fr_1fr]">
-        <div class="relative flex aspect-[4/3] flex-col justify-between bg-sun-200 p-6 md:p-10">
-            @if ($trip->cover_path)
-                <img src="{{ Storage::disk('public')->url($trip->cover_path) }}" alt="Sampul {{ $trip->title }}" class="absolute inset-0 size-full object-cover">
-            @endif
-            <div class="relative">
+    {{-- Hero detail (DESIGN.md revisi 6): panel mint bersudut besar + kartu rincian putih --}}
+    <section class="mt-4 grid gap-6 rounded-3xl bg-sun-200 p-6 md:grid-cols-[1.3fr_1fr] md:p-10">
+        <div class="flex flex-col">
+            <div class="flex flex-wrap items-center gap-2">
                 @if ($trip->status === \App\Enums\TripStatus::Open)
                     <x-countdown :until="$trip->close_order_at" />
                 @else
                     <x-status-badge :status="$trip->status" />
                 @endif
             </div>
-            <div class="relative {{ $trip->cover_path ? 'text-white' : 'text-ink-900' }}">
-                <p class="text-base">dari {{ $origin }}</p>
-                <p class="font-display text-5xl italic leading-none md:text-7xl">{{ $destination }}</p>
-            </div>
-        </div>
-
-        <div class="flex flex-col">
-            <h1 class="text-3xl leading-tight md:text-4xl">{{ $trip->title }}</h1>
-            <dl class="mt-6 divide-y divide-ink-300 border-y border-ink-300 text-sm">
-                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Berangkat</dt><dd class="text-right">{{ \App\Support\Format::date($trip->depart_date) }} – {{ \App\Support\Format::date($trip->return_date) }}</dd></div>
-                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Barang tiba sekitar</dt><dd class="text-right">{{ \App\Support\Format::date($trip->estimated_arrival_date) }}</dd></div>
-                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Cara terima</dt><dd class="text-right">{{ $methods->map->label()->join(' atau ') }}</dd></div>
-                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-500">Pesanan ditutup</dt><dd class="text-right">{{ \App\Support\Format::datetime($trip->close_order_at) }}</dd></div>
-            </dl>
+            <p class="mt-6 text-sm font-medium text-ocean-600">{{ $origin }} ke</p>
+            <p class="font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-7xl">{{ $destination }}</p>
+            <h1 class="mt-5 max-w-xl text-xl font-semibold leading-snug md:text-2xl">{{ $trip->title }}</h1>
             <div class="mt-6 flex flex-wrap items-center gap-3">
                 <x-share-button :url="route('trips.show', $trip)" :title="$trip->title" />
                 <x-report-button type="trip" :id="$trip->id" label="Laporkan" :subject="$trip->title" />
             </div>
         </div>
+
+        <dl class="grid content-start gap-3 rounded-2xl bg-white p-5 text-sm">
+            <div class="flex justify-between gap-4"><dt class="text-ink-500">Berangkat</dt><dd class="text-right font-semibold">{{ \App\Support\Format::date($trip->depart_date) }} – {{ \App\Support\Format::date($trip->return_date) }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-ink-500">Barang tiba sekitar</dt><dd class="text-right font-semibold">{{ \App\Support\Format::date($trip->estimated_arrival_date) }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-ink-500">Cara terima</dt><dd class="text-right font-semibold">{{ $methods->map->label()->join(' atau ') }}</dd></div>
+            <div class="flex justify-between gap-4 border-t border-ink-200 pt-3"><dt class="text-ink-500">Pesanan ditutup</dt><dd class="text-right font-semibold">{{ \App\Support\Format::datetime($trip->close_order_at) }}</dd></div>
+        </dl>
     </section>
 
 

@@ -50,7 +50,7 @@ class ComponentsTest extends TestCase
     public function test_button_variants_are_solid_and_calm(): void
     {
         $primary = Blade::render('<x-button>Simpan</x-button>');
-        $this->assertStringContainsString('bg-ocean-600', $primary);
+        $this->assertStringContainsString('bg-ocean-900', $primary);
         $this->assertStringNotContainsString('bg-gradient', $primary);
         $this->assertStringNotContainsString('translate-y', $primary);
         $this->assertStringContainsString('h-11', $primary);
@@ -82,7 +82,7 @@ class ComponentsTest extends TestCase
 
     public function test_home_page_uses_app_layout(): void
     {
-        $this->get('/')->assertOk()->assertSee('JastipKu')->assertSee('family=Bodoni+Moda', false);
+        $this->get('/')->assertOk()->assertSee('JastipKu')->assertSee('family=Archivo', false);
     }
 
     public function test_seller_layout_has_seller_menu(): void

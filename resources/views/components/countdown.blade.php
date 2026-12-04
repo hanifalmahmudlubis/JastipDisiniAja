@@ -16,8 +16,8 @@
         },
     }"
     x-init="tick(); setInterval(() => tick(), 1000)"
-    :class="left <= 0 ? 'bg-ink-100 text-ink-600' : (left < 86400000 ? 'bg-bloom-50 text-bloom-700' : 'bg-ink-50 text-ink-900')"
-    {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 rounded-sm bg-ink-50 px-2 py-1 text-xs tabular-nums text-ink-900']) }}>
+    :class="left <= 0 ? 'bg-ink-100 text-ink-600' : (left < 86400000 ? 'bg-bloom-50 text-bloom-700' : 'bg-white text-ink-900')"
+    {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium tabular-nums text-ink-900']) }}>
     <x-icon name="clock" class="size-3.5" />
     <span x-show="left > 0">{{ $compact ? 'Tutup' : 'Tutup dalam' }}</span>
     <span x-text="label" class="font-medium">{{ \App\Support\Format::datetime($until) }}</span>

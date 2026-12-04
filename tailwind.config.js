@@ -2,9 +2,9 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
 /**
- * Token desain "Butik" (DESIGN.md revisi 5): palet referensi editorial fashion.
- *   ocean = petrol #285570 (aksi), sun = pasir #e3ded7 (permukaan/sorotan), ink = arang #333333 + kertas #faf7f6,
- *   bloom = karat redup (HANYA error/bahaya). Jangan memakai palet Tailwind lain di view.
+ * Token desain "Hutan" (DESIGN.md revisi 6): enam hijau dari referensi warna pemilik produk.
+ *   ocean = hijau aksi (#235347 … #051F20), sun = mint/sage (#DAF1DE, #8EB69B), ink = netral kehijauan (teks #051F20),
+ *   bloom = merah redup HANYA untuk error/bahaya. Jangan memakai palet Tailwind lain di view.
  *
  * @type {import('tailwindcss').Config}
  */
@@ -21,34 +21,34 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Jost', 'ui-sans-serif', 'system-ui', ...defaultTheme.fontFamily.sans],
-                display: ['"Bodoni Moda"', 'Georgia', 'ui-serif', 'serif'],
+                sans: ['Archivo', 'ui-sans-serif', 'system-ui', ...defaultTheme.fontFamily.sans],
+                display: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             colors: {
-                // Petrol — tombol, link, header atas, hero. 600 = warna merek #285570.
+                // Hijau aksi — 600 #235347 (link/aksen), 700 #163832, 800 #0B2B26, 900 #051F20 (tombol utama).
                 ocean: {
-                    50: '#EEF3F6', 100: '#D9E4EA', 200: '#B3C8D4', 300: '#85A5B7', 400: '#557F97',
-                    500: '#3A6681', 600: '#285570', 700: '#1F455C', 800: '#183749', 900: '#122A38',
+                    50: '#EEF6F1', 100: '#DCEDE2', 200: '#B9D8C4', 300: '#8EB69B', 400: '#5E8F75',
+                    500: '#3B6E5C', 600: '#235347', 700: '#163832', 800: '#0B2B26', 900: '#051F20',
                 },
-                // Pasir — latar "foto" kartu, sorotan, potongan tiket. 200 = #e3ded7.
+                // Mint & sage — permukaan hero/kartu. 200 #DAF1DE, 400 #8EB69B.
                 sun: {
-                    50: '#FAF7F6', 100: '#F2EFEB', 200: '#E3DED7', 300: '#D6CFC6', 400: '#C9C1B6',
-                    500: '#A89E90', 600: '#8A8071', 700: '#6B6357', 800: '#4D473F', 900: '#33302B',
+                    50: '#F3FAF4', 100: '#E8F6EB', 200: '#DAF1DE', 300: '#BFE0C8', 400: '#8EB69B',
+                    500: '#6E987D', 600: '#557A62', 700: '#3F5D4A', 800: '#2B4134', 900: '#1A2A21',
                 },
-                // Karat redup — hanya untuk error & aksi berbahaya.
+                // Merah redup — hanya error & aksi berbahaya.
                 bloom: {
-                    50: '#FBF2EF', 100: '#F5E0D9', 200: '#EBC0B3', 300: '#DC9A86', 400: '#C9765E',
-                    500: '#B05A43', 600: '#964834', 700: '#7C3828', 800: '#622C20', 900: '#4A2118',
+                    50: '#FBF1F0', 100: '#F6DEDC', 200: '#ECBDB9', 300: '#DD958F', 400: '#C96D66',
+                    500: '#B0514A', 600: '#963F39', 700: '#7D312C', 800: '#622622', 900: '#4A1C19',
                 },
-                // Arang + abu batu + kertas. 50 = #faf7f6, 300 = #cbcac7, 900 = #333333.
+                // Netral kehijauan; teks utama 900 = #051F20.
                 ink: {
-                    50: '#FAF7F6', 100: '#F1EFEC', 200: '#DEDCD9', 300: '#CBCAC7', 400: '#9D9C99',
-                    500: '#6E6D6A', 600: '#575654', 700: '#474645', 800: '#3B3B3B', 900: '#333333',
+                    50: '#F6F8F6', 100: '#EEF2EF', 200: '#DDE4DF', 300: '#C5CEC8', 400: '#93A09A',
+                    500: '#64716B', 600: '#4D5953', 700: '#36413D', 800: '#1E2B28', 900: '#051F20',
                 },
             },
-            // Sudut hampir siku seperti katalog butik; pil (rounded-full) tetap untuk avatar.
+            // Sudut besar & tombol pil (referensi layout).
             borderRadius: {
-                sm: '2px', DEFAULT: '2px', md: '3px', lg: '3px', xl: '4px', '2xl': '4px', '3xl': '6px',
+                sm: '6px', DEFAULT: '8px', md: '8px', lg: '12px', xl: '16px', '2xl': '20px', '3xl': '28px',
             },
             keyframes: {
                 'grow-x': {

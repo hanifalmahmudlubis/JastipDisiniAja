@@ -3,13 +3,20 @@
 <head>
     @include('partials.head', ['title' => $title ?? null])
 </head>
-<body class="min-h-screen bg-ink-50 font-sans text-ink-900 antialiased">
+<body class="min-h-screen bg-white font-sans text-ink-900 antialiased">
     <div class="grid min-h-screen lg:grid-cols-2">
-        {{-- Panel petrol (desktop) — DESIGN.md revisi 5 --}}
-        <aside class="hidden bg-ocean-600 p-12 text-ink-50 lg:flex lg:flex-col lg:justify-between">
-            <a href="{{ url('/') }}"><x-logo class="text-ink-50" /></a>
-            <p class="max-w-md font-display text-[2.8rem] leading-[1.1]">Oleh-oleh dari kota lain, dibawakan oleh yang sedang ke sana.</p>
-            <p class="text-sm text-ink-50/80">Jastiper diperiksa admin. Uang langsung ke jastiper, tanpa potongan.</p>
+        {{-- Panel hijau tua (desktop) — DESIGN.md revisi 6 --}}
+        <aside class="m-4 hidden flex-col justify-between rounded-3xl bg-ocean-900 p-12 text-white lg:flex">
+            <a href="{{ url('/') }}" class="w-fit rounded-2xl bg-white p-2 pr-3"><x-logo /></a>
+            <div>
+                <p class="font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">Titip oleh-oleh dari kota mana saja</p>
+                <ul class="mt-8 space-y-3 text-sun-200">
+                    <li class="flex items-center gap-3"><x-icon name="shield-check" class="size-5" /> Jastiper diperiksa admin</li>
+                    <li class="flex items-center gap-3"><x-icon name="receipt" class="size-5" /> Uang langsung ke jastiper, tanpa potongan</li>
+                    <li class="flex items-center gap-3"><x-icon name="truck" class="size-5" /> Pantau pesanan sampai tiba</li>
+                </ul>
+            </div>
+            <p class="text-sm text-white/70">© {{ now('Asia/Jakarta')->year }} JastipKu</p>
         </aside>
 
         <div class="relative flex flex-col items-center px-4 pt-10 sm:justify-center sm:pt-0">
@@ -21,7 +28,7 @@
                 </div>
             @endif
 
-            <div class="mt-6 w-full max-w-md border border-ink-300 bg-white p-6 sm:p-10">
+            <div class="mt-6 w-full max-w-md rounded-3xl border border-ink-200 bg-white p-6 sm:p-10">
                 {{ $slot }}
             </div>
 

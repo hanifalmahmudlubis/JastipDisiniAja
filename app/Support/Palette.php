@@ -9,9 +9,9 @@ namespace App\Support;
 class Palette
 {
     private const CHIPS = [
+        'bg-sun-200 text-ocean-800 ring-sun-300',
         'bg-ocean-50 text-ocean-800 ring-ocean-200',
-        'bg-sun-200 text-ink-900 ring-sun-300',
-        'bg-ink-100 text-ink-800 ring-ink-300',
+        'bg-ink-100 text-ink-800 ring-ink-200',
     ];
 
     /**
@@ -19,9 +19,9 @@ class Palette
      * dengan warna awal = akhir agar view lama tidak perlu diubah. Hanya shade 700 (kontras ≥ 4.5:1).
      */
     private const GRADIENTS = [
-        'from-ocean-700 to-ocean-700',
+        'from-ocean-900 to-ocean-900',
         'from-ocean-800 to-ocean-800',
-        'from-ink-700 to-ink-700',
+        'from-ocean-700 to-ocean-700',
         'from-sun-700 to-sun-700',
     ];
 

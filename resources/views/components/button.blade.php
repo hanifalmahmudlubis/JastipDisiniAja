@@ -6,19 +6,19 @@
     'loading' => false,
 ])
 @php
-    // Gaya butik (DESIGN.md revisi 5): sudut siku, huruf kecil berjarak, petrol / garis.
+    // Tombol pil (DESIGN.md revisi 6 "Hutan"): hijau gelap utama, garis untuk sekunder.
     $variants = [
-        'primary' => 'bg-ocean-600 text-white hover:bg-ocean-700',
+        'primary' => 'bg-ocean-900 text-white hover:bg-ocean-700',
         'accent' => 'bg-sun-200 text-ink-900 hover:bg-sun-300',
-        'secondary' => 'bg-transparent text-ink-900 ring-1 ring-inset ring-ink-900 hover:bg-ink-900 hover:text-white',
+        'secondary' => 'bg-white text-ink-900 ring-1 ring-inset ring-ink-300 hover:ring-ink-900',
         'danger' => 'bg-bloom-700 text-white hover:bg-bloom-800',
-        'ghost' => 'bg-transparent text-ink-700 hover:bg-sun-100',
+        'ghost' => 'bg-transparent text-ink-700 hover:bg-ink-100',
     ];
     $sizes = [
-        'sm' => 'h-9 px-4 text-[0.7rem]',
-        'md' => 'h-11 px-6 text-xs',
+        'sm' => 'h-9 px-4 text-sm',
+        'md' => 'h-11 px-6 text-sm',
     ];
-    $classes = 'inline-flex items-center justify-center gap-2 rounded-sm font-medium uppercase tracking-[0.14em] transition-colors duration-150 '
+    $classes = 'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-150 '
         .'disabled:pointer-events-none disabled:opacity-60 '
         .($variants[$variant] ?? $variants['primary']).' '.($sizes[$size] ?? $sizes['md']);
 @endphp

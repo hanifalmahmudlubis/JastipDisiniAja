@@ -77,6 +77,7 @@ class TripCatalog
     {
         return City::query()
             ->select('cities.id', 'cities.name')
+            ->selectRaw('COUNT(trips.id) as open_trips')
             ->join('trips', 'trips.destination_city_id', '=', 'cities.id')
             ->where('trips.status', TripStatus::Open)
             ->whereNull('trips.deleted_at')

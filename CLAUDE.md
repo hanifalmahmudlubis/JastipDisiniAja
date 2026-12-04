@@ -45,7 +45,7 @@ php artisan test
 - Waktu disimpan UTC, ditampilkan `Asia/Jakarta`.
 - Status & enum memakai **PHP backed enum** (`app/Enums`), bukan string tersebar.
 - Nama tabel/kolom bahasa Inggris snake_case; teks UI bahasa Indonesia (file `lang/id`).
-- UI wajib memakai Blade component di `resources/views/components` dan token di `DESIGN.md`. Warna **hanya** token `ocean` (petrol #285570), `sun` (pasir #e3ded7), `ink` (arang/kertas) dan `bloom` (karat, khusus error) — revisi "Butik"; huruf Bodoni Moda + Jost; jangan memakai palet Tailwind lain, gradasi dekoratif, atau animasi hias.
+- UI wajib memakai Blade component di `resources/views/components` dan token di `DESIGN.md`. Warna **hanya** token `ocean` (hijau #051F20–#235347), `sun` (mint #DAF1DE / sage #8EB69B), `ink` (teks #051F20, latar putih) dan `bloom` (merah redup, khusus error) — revisi "Hutan"; huruf Archivo; sudut besar & tombol pil; jangan memakai palet Tailwind lain, gradasi dekoratif, atau animasi hias.
 - Fitur yang sengaja dihapus (jangan dibangun lagi tanpa diminta): request barang custom, rating penjual ke pembeli, halaman statistik penjual, bookmark/ikuti penjual/langganan kota, 2FA admin.
 
 ## Integrasi API (payment & shipping)
