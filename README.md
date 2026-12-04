@@ -125,6 +125,8 @@ php artisan schedule:work  # batal otomatis, auto-terima, pengingat, statistik p
 | Penjual | rina@jastipku.test, bayu@jastipku.test, sari@jastipku.test | `password` |
 | Pembeli | hanif@jastipku.test, putri@jastipku.test, … | `password` |
 
+Data demo memakai nama, harga, dan deskripsi barang yang realistis. Gambar produk (1:1), sampul jastip (4:3), dan banner beranda (8:3, aman dipotong 16:9 di HP) adalah ilustrasi di `database/seeders/demo-images/` yang disalin ke disk `public` saat seeding. Jalankan `php artisan storage:link` agar gambarnya tampil.
+
 Admin produksi dibuat lewat `php artisan jastip:make-admin email@domain.com` (password diminta tersembunyi).
 
 ## Test & kualitas
