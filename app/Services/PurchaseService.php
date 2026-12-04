@@ -120,9 +120,14 @@ class PurchaseService
     public function rejectItems(Order $order, User $buyer, array $itemIds): Order
     {
         $this->expect($order, OrderStatus::PriceAdjustment);
+        $itemIds = array_values(array_unique(array_map('intval', $itemIds)));
 
         return DB::transaction(function () use ($order, $buyer, $itemIds) {
-            $items = $order->items()->where('status', ItemStatus::Active)->get()->keyBy('id');
+            // Kunci order agar dua permintaan tolak bersamaan tidak menggandakan refund/kuota (review Sprint 5).
+            $this->expect(Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail(), OrderStatus::PriceAdjustment);
+            $this->assertBillNotPaid($order);
+
+            $items = $order->items()->where('status', ItemStatus::Active)->lockForUpdate()->get()->keyBy('id');
             $refund = 0;
 
             foreach ($itemIds as $id) {
@@ -139,8 +144,7 @@ class PurchaseService
 
             $active = $order->items()->where('status', ItemStatus::Active)->get();
             if ($active->isEmpty()) {
-                $this->cancelBill($order);
-                $this->status->transition($order, OrderStatus::RefundRequested, $buyer, 'Semua barang ditolak pembeli');
+                $this->enterFullRefund($order, $buyer, 'Semua barang ditolak pembeli');
 
                 return $order->fresh();
             }
@@ -156,15 +160,17 @@ class PurchaseService
                 'grand_total' => $subtotal + $fees + $order->shipping_cost + $priceDelta,
             ])->save();
 
-            $this->createPayment($order, PaymentType::Refund, $refund);
-
             $remaining = $priceDelta + $order->shipping_cost;
+            // Sisa negatif (barang tersisa lebih murah dari estimasi) → kelebihan ikut dikembalikan.
+            $this->createPayment($order, PaymentType::Refund, $refund + max(0, -$remaining));
+
             $bill = $this->openBill($order, PaymentType::Adjustment);
             if ($remaining > 0) {
                 $bill->forceFill(['amount' => $remaining])->save();
             } else {
                 $bill->forceFill(['status' => PaymentStatus::Rejected, 'rejection_reason' => 'Tidak ada sisa tagihan'])->save();
-                $this->status->transition($order, OrderStatus::Purchased, $buyer, 'Barang yang naik harga ditolak pembeli');
+                // Pembeli tidak boleh langsung memindahkan ke "dibeli" — dilakukan sebagai sistem atas keputusannya.
+                $this->status->transition($order, OrderStatus::Purchased, null, 'Barang yang naik harga ditolak pembeli, tidak ada sisa tagihan');
             }
 
             return $order->fresh();
@@ -177,9 +183,32 @@ class PurchaseService
         $this->expect($order, OrderStatus::PriceAdjustment);
 
         DB::transaction(function () use ($order, $buyer) {
-            $this->cancelBill($order);
-            $this->status->transition($order, OrderStatus::RefundRequested, $buyer, 'Pembeli menolak tagihan tambahan');
+            $this->expect(Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail(), OrderStatus::PriceAdjustment);
+            $this->assertBillNotPaid($order);
+            $this->enterFullRefund($order, $buyer, 'Pembeli menolak tagihan tambahan');
         });
+    }
+
+    /**
+     * Masuk refund penuh: tagihan & refund parsial yang masih terbuka dibatalkan, supaya refund dibuat
+     * ulang untuk SELURUH dana yang sudah diterima penjual (review Sprint 5).
+     */
+    private function enterFullRefund(Order $order, User $buyer, string $note): void
+    {
+        $this->cancelBill($order);
+        $order->payments()->where('type', PaymentType::Refund)->where('status', PaymentStatus::Waiting)->whereNull('proof_path')
+            ->update(['status' => PaymentStatus::Rejected->value, 'rejection_reason' => 'Digabung ke refund penuh']);
+        $this->status->transition($order, OrderStatus::RefundRequested, $buyer, $note);
+    }
+
+    /** Tagihan tidak boleh berubah setelah pembeli mengunggah bukti transfernya. */
+    private function assertBillNotPaid(Order $order): void
+    {
+        $paid = $order->payments()->where('type', PaymentType::Adjustment)->where('status', PaymentStatus::Waiting)
+            ->whereNotNull('proof_path')->exists();
+        if ($paid) {
+            throw new DomainRuleException('Kamu sudah mengunggah bukti bayar tagihan ini, jadi tidak bisa menolaknya lagi. Hubungi penjual lewat chat.');
+        }
     }
 
     private function createPayment(Order $order, PaymentType $type, int $amount): Payment

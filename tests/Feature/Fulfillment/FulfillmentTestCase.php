@@ -4,8 +4,11 @@ namespace Tests\Feature\Fulfillment;
 
 use App\Enums\FulfillmentMethod;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Trip;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,6 +49,14 @@ abstract class FulfillmentTestCase extends TestCase
         $b = Product::factory()->for($trip)->quota(10, 1)->create(['name' => 'Kue B']);
         OrderItem::factory()->for($order)->create(['product_id' => $a->id, 'product_name_snapshot' => 'Kaos A', 'qty' => 2, 'estimated_price' => 100000, 'jastip_fee' => 10000]);
         OrderItem::factory()->for($order)->create(['product_id' => $b->id, 'product_name_snapshot' => 'Kue B', 'qty' => 1, 'estimated_price' => 50000, 'jastip_fee' => 5000]);
+
+        // Pembayaran awal yang sudah diverifikasi penjual (realistis untuk order ≥ paid).
+        if (! in_array($status, [OrderStatus::PendingPayment, OrderStatus::WaitingVerification], true)) {
+            Payment::query()->forceCreate([
+                'order_id' => $order->id, 'type' => PaymentType::Payment, 'amount' => 275000,
+                'status' => PaymentStatus::Accepted, 'provider' => 'manual', 'proof_path' => 'payment-proofs/x.jpg', 'verified_at' => now(),
+            ]);
+        }
 
         return $order->fresh(['items', 'seller', 'buyer']);
     }

@@ -31,7 +31,11 @@ class BuyerFulfillmentController extends Controller
     public function rejectItems(Request $request, Order $order, PurchaseService $purchases): RedirectResponse
     {
         $this->ensureBuyer($request, $order);
-        $data = $request->validate(['item_ids' => ['required', 'array', 'min:1'], 'item_ids.*' => ['integer']], [], ['item_ids' => 'barang']);
+        $data = $request->validate(
+            ['item_ids' => ['required', 'array', 'min:1'], 'item_ids.*' => ['integer', 'distinct']],
+            ['item_ids.*.distinct' => 'Setiap barang hanya bisa dipilih sekali.'],
+            ['item_ids' => 'barang']
+        );
 
         $purchases->rejectItems($order, $request->user(), array_map('intval', $data['item_ids']));
 

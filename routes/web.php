@@ -16,6 +16,7 @@ use App\Http\Controllers\SellerApplicationController;
 use App\Http\Controllers\SellerProfileController;
 use App\Http\Controllers\SocialController;
 use App\Http\Controllers\TripController;
+use App\Http\Controllers\Webhooks\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,6 +27,14 @@ Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
 Route::get('/trips/{trip}', [TripController::class, 'show'])->name('trips.show');
 Route::get('/trips/{trip}/products/{product}', [TripController::class, 'product'])->name('trips.product');
 Route::get('/sellers/{user}', [SellerProfileController::class, 'show'])->name('sellers.show');
+
+/*
+| Webhook (tanpa login & CSRF; diverifikasi signature di driver, dicatat di webhook_logs)
+*/
+Route::middleware('throttle:120,1')->group(function () {
+    Route::post('/webhooks/payment/{provider}', [WebhookController::class, 'payment'])->name('webhooks.payment');
+    Route::post('/webhooks/shipping/{provider}', [WebhookController::class, 'shipping'])->name('webhooks.shipping');
+});
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -146,6 +155,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/seller-applications/{profile}', [Admin\SellerApplicationController::class, 'show'])->name('seller-applications.show');
     Route::post('/seller-applications/{profile}/approve', [Admin\SellerApplicationController::class, 'approve'])->name('seller-applications.approve');
     Route::post('/seller-applications/{profile}/reject', [Admin\SellerApplicationController::class, 'reject'])->name('seller-applications.reject');
+
+    Route::get('/integrations', Admin\IntegrationController::class)->name('integrations');
 
     Route::post('/trips/{trip}/hide', [Admin\TripModerationController::class, 'hide'])->name('trips.hide');
     Route::post('/trips/{trip}/unhide', [Admin\TripModerationController::class, 'unhide'])->name('trips.unhide');

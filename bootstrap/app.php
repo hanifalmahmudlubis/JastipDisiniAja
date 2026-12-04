@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             EnsureUserIsActive::class,
         ]);
+
+        // Webhook provider tidak membawa token CSRF; keasliannya diverifikasi lewat signature (PRD §5.13).
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Aturan bisnis dilanggar → kembali ke halaman sebelumnya dengan pesan manusiawi (DESIGN.md §6).

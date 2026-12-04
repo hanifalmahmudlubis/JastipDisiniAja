@@ -27,13 +27,18 @@ class RefundService
     {
         $received = (int) $order->payments()->whereIn('type', [PaymentType::Payment, PaymentType::Adjustment])
             ->where('status', PaymentStatus::Accepted)->sum('amount');
+
+        // Transfer sudah dikirim tapi belum sempat diverifikasi (mis. trip dibatalkan saat menunggu verifikasi):
+        // pakai nominal transfer yang buktinya sudah diunggah.
+        if ($received === 0) {
+            $received = (int) $order->payments()->where('type', PaymentType::Payment)->where('status', PaymentStatus::Waiting)
+                ->whereNotNull('proof_path')->latest('id')->value('amount');
+        }
+
         $alreadyRefunded = (int) $order->payments()->where('type', PaymentType::Refund)
             ->where('status', PaymentStatus::Accepted)->sum('amount');
 
-        // Pesanan dibayar namun pembayaran awal dibuat sebelum verifikasi tercatat → fallback ke grand total awal.
-        $base = $received > 0 ? $received : $order->subtotal_estimated + $order->fee_total;
-
-        return max(0, $base - $alreadyRefunded);
+        return max(0, $received - $alreadyRefunded);
     }
 
     public function uploadProof(Order $order, User $seller, UploadedFile $proof): Payment
